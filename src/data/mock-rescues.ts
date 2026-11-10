@@ -75,8 +75,8 @@ export const RESCUE_ESSENTIALS: RescueFaqItem[] = [
     tag: "Transition Guide",
   },
   {
-    question: "Why Foster-Based Matching?",
-    answer: "Pets in foster homes live with real couches, vacuum cleaners, resident cats, and visitors. Fosters observe real daily habits, so bio notes reflect genuine compatibility instead of shelter cage stress.",
+    question: "Where does pet information come from?",
+    answer: "AdoptionMatch syncs directly with what local shelters and rescues post. We surface their notes, photos, and behavior assessments so you can see the latest details provided by their caretakers.",
     tag: "How We Match",
   },
   {

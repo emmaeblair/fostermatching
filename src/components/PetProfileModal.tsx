@@ -491,11 +491,11 @@ export function PetProfileModal({
             </div>
           </div>
 
-          {/* Real Talk from Foster Parent */}
+          {/* Caretaker / Foster Notes */}
           {pet.fosterQuote && (
             <div className="p-4 rounded-[24px] bg-biscuit/70 border border-cocoa/15 space-y-1.5 shadow-xs text-cocoa">
               <h3 className="font-extrabold text-xs text-sunset uppercase tracking-wider flex items-center gap-1.5">
-                <span>💬 Real Talk from Foster Parent</span>
+                <span>💬 Caretaker & Foster Notes</span>
               </h3>
               <p className="text-xs font-bold leading-relaxed text-pretty">
                 &ldquo;{pet.fosterQuote}&rdquo;

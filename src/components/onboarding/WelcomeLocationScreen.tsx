@@ -90,31 +90,15 @@ export function WelcomeLocationScreen({
   };
 
   return (
-    <div className="min-h-screen bg-biscuit px-4 py-8 sm:py-12 flex flex-col justify-between max-w-4xl mx-auto selection:bg-sunset selection:text-white animate-fade-in text-white">
+    <div className="min-h-screen bg-biscuit px-4 py-8 sm:py-14 flex flex-col justify-between max-w-4xl mx-auto selection:bg-sunset selection:text-white animate-fade-in text-white">
       
-      {/* Top Branding Bar */}
-      <header className="flex items-center justify-between pb-6 border-b border-white/20">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-white text-periwinkle flex items-center justify-center text-lg shadow-md font-black">
-            🐾
-          </div>
-          <span className="font-extrabold text-xl tracking-tight text-white">
-            AdoptionMatch
-          </span>
-        </div>
-
-        <span className="text-xs font-black px-3.5 py-1.5 rounded-full bg-white/20 text-white border border-white/30 backdrop-blur-sm">
-          ✦ Free Rescue Matching
-        </span>
-      </header>
-
       {/* Main Welcome Hero Content */}
-      <main className="my-auto py-8 sm:py-12 space-y-8">
+      <main className="my-auto py-6 sm:py-10 space-y-8">
         
         {/* Hero Headings */}
         <div className="text-center space-y-3.5 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/20 text-white text-xs font-black border border-white/30 backdrop-blur-sm shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 fill-white" />
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 text-white text-xs font-black border border-white/30 backdrop-blur-sm shadow-xs">
+            <span className="text-sm">🐾</span>
             <span>Welcome to AdoptionMatch</span>
           </div>
 
@@ -123,7 +107,7 @@ export function WelcomeLocationScreen({
           </h1>
 
           <p className="text-sm sm:text-base font-semibold text-white/90 max-w-xl mx-auto leading-relaxed">
-            Browse adoptable dogs and cats living in local foster homes. Where should we start searching near?
+            Browse adoptable dogs and cats from local shelters and rescues. Where should we start searching near?
           </p>
         </div>
 
@@ -285,11 +269,11 @@ export function WelcomeLocationScreen({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl mx-auto pt-2 text-center sm:text-left">
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/20 space-y-1">
             <span className="text-sm font-black text-white flex items-center justify-center sm:justify-start gap-1.5">
-              <span>🏡</span>
-              <span>Foster-Observed</span>
+              <span>📋</span>
+              <span>Direct Rescue Data</span>
             </span>
             <p className="text-xs text-white/80 font-medium">
-              Real behavior notes in actual home settings, not kennel stress.
+              Live bios, photos, and behavior notes posted directly by local shelters & rescues.
             </p>
           </div>
 
@@ -309,7 +293,7 @@ export function WelcomeLocationScreen({
               <span>Direct Rescues</span>
             </span>
             <p className="text-xs text-white/80 font-medium">
-              Syndicated directly with vetted local Pacific Northwest shelters.
+              Syndicated directly with vetted local Pacific Northwest organizations.
             </p>
           </div>
         </div>
