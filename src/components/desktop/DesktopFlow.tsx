@@ -125,7 +125,7 @@ export function DesktopFlow({
     lifestyleFilters.dogFriendlyOnly;
 
   return (
-    <div className="min-h-screen bg-biscuit px-8 py-7 flex flex-col justify-between max-w-6xl mx-auto selection:bg-candy selection:text-white">
+    <div className="min-h-screen bg-biscuit px-6 sm:px-8 py-6 sm:py-7 flex flex-col justify-between max-w-7xl mx-auto selection:bg-candy selection:text-white">
       {/* Top Desktop Navigation */}
       <header className="flex items-center justify-between pb-5 border-b border-white/20">
         <div className="flex items-center gap-3">
@@ -238,11 +238,11 @@ export function DesktopFlow({
         )}
       </div>
 
-      {/* Main 2-Column Desktop Grid */}
-      <main className="grid grid-cols-12 gap-8 items-start my-auto py-2">
+      {/* Main Desktop Grid */}
+      <main className={`grid grid-cols-12 ${isAuthenticated ? "gap-6" : "gap-8"} items-start my-auto py-2`}>
         
-        {/* Left Column (5 Cols): The Card Deck & Keyboard Hints */}
-        <div className="col-span-5 flex flex-col items-center">
+        {/* Left Column: The Card Deck & Keyboard Hints */}
+        <div className={`${isAuthenticated ? "col-span-12 lg:col-span-4" : "col-span-5"} flex flex-col items-center`}>
           {!isDeckEmpty && activePet ? (
             <div className="w-full flex flex-col items-center gap-3">
               <PetCard
@@ -295,12 +295,15 @@ export function DesktopFlow({
           )}
         </div>
 
-        {/* Right Column (7 Cols): Authenticated Pack Command Center OR Public Rescues Sidebar */}
-        <div className="col-span-7 space-y-5">
-          {!isAuthenticated ? (
+        {/* Public Visitor View: Local Rescues Sidebar on Right */}
+        {!isAuthenticated ? (
+          <div className="col-span-7 space-y-5">
             <LocalRescuesSidebar onOpenSignIn={onOpenSignIn!} />
-          ) : (
-            <>
+          </div>
+        ) : (
+          <>
+            {/* Center Column: Filters & Educational Tips */}
+            <div className="col-span-12 lg:col-span-5 space-y-4">
               {/* Pet Attribute Filter: Baseline filters for breed, size ranges, male/female, age, color, good with dogs/cats/kids */}
               {attributeFilters && onSetAttributeFilter && onResetAttributeFilters && (
                 <PetAttributeFilter
@@ -311,204 +314,217 @@ export function DesktopFlow({
                 />
               )}
 
-              {/* Panel 1: Interactive Lifestyle Filter Chips */}
-              <div className="bg-white/90 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-cocoa" />
-                <h2 className="font-extrabold text-sm tracking-tight">
-                  Lifestyle Compatibility Filters
-                </h2>
+              {/* Lifestyle Compatibility Filters */}
+              <div className="bg-white/95 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Filter className="w-4 h-4 text-cocoa" />
+                    <h2 className="font-extrabold text-sm tracking-tight">
+                      Lifestyle Compatibility Filters
+                    </h2>
+                  </div>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={onResetFilters}
+                      className="text-xs font-extrabold text-sunset hover:underline"
+                    >
+                      Reset All
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => onToggleLifestyleFilter("apartmentOnly")}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+                      lifestyleFilters.apartmentOnly
+                        ? "bg-sunset text-white border-sunset shadow-sm"
+                        : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
+                    }`}
+                  >
+                    <span>🏢 Apartment Friendly</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onToggleLifestyleFilter("catFriendlyOnly")}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+                      lifestyleFilters.catFriendlyOnly
+                        ? "bg-sunset text-white border-sunset shadow-sm"
+                        : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
+                    }`}
+                  >
+                    <span>🐱 Safe with Cats</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onToggleLifestyleFilter("dogFriendlyOnly")}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+                      lifestyleFilters.dogFriendlyOnly
+                        ? "bg-sunset text-white border-sunset shadow-sm"
+                        : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
+                    }`}
+                  >
+                    <span>🐶 Friendly with Dogs</span>
+                  </button>
+                </div>
               </div>
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={onResetFilters}
-                  className="text-xs font-extrabold text-sunset hover:underline"
-                >
-                  Reset All
-                </button>
-              )}
-            </div>
 
-            <div className="flex flex-wrap gap-2 pt-0.5">
-              <button
-                type="button"
-                onClick={() => onToggleLifestyleFilter("apartmentOnly")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
-                  lifestyleFilters.apartmentOnly
-                    ? "bg-sunset text-white border-sunset shadow-sm"
-                    : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
-                }`}
-              >
-                <span>🏢 Apartment Friendly</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onToggleLifestyleFilter("catFriendlyOnly")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
-                  lifestyleFilters.catFriendlyOnly
-                    ? "bg-sunset text-white border-sunset shadow-sm"
-                    : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
-                }`}
-              >
-                <span>🐱 Safe with Cats</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onToggleLifestyleFilter("dogFriendlyOnly")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
-                  lifestyleFilters.dogFriendlyOnly
-                    ? "bg-sunset text-white border-sunset shadow-sm"
-                    : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
-                }`}
-              >
-                <span>🐶 Friendly with Dogs</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Panel 2: Your Saved Pack Shelf (Hero Shortlist) */}
-          <div className="bg-white/90 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-3.5">
-            <div className="flex items-center justify-between pb-3 border-b border-cocoa/10">
-              <div className="flex items-center gap-2">
-                <Heart className="w-4 h-4 text-candy fill-candy" />
-                <h2 className="font-extrabold text-sm tracking-tight">
-                  Your Saved Pack ({savedPets.length})
-                </h2>
-                {appliedCount > 0 && (
-                  <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-candy/20 text-sunset border border-candy/40">
-                    {appliedCount} Applied 💌
+              {/* Interactive Shelter-Speak Decoder Carousel */}
+              <div className="bg-white/95 rounded-[28px] p-5 border border-cocoa/15 text-cocoa shadow-xl space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-full bg-mango flex items-center justify-center text-white shadow-xs">
+                      <HelpCircle className="w-3.5 h-3.5" />
+                    </div>
+                    <h3 className="font-extrabold text-xs text-sunset uppercase tracking-wider">
+                      Shelter-Speak Decoder: &ldquo;{currentTip.term}&rdquo;
+                    </h3>
+                  </div>
+                  <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-lilac/50 text-cocoa border border-lilac">
+                    {currentTip.tag}
                   </span>
+                </div>
+
+                <p className="text-xs text-cocoa-muted leading-relaxed font-medium pt-1">
+                  {currentTip.meaning}
+                </p>
+
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-xs font-bold text-cocoa-muted">
+                    Tip {tipIndex + 1} of {SHELTER_SPEAK_TIPS.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTipIndex((prev) => (prev + 1) % SHELTER_SPEAK_TIPS.length)}
+                    className="text-xs font-extrabold text-sunset hover:text-sunset-dark flex items-center gap-1 transition-colors"
+                  >
+                    <span>Next Decoder Tip</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Dedicated Vertical Saved Pack Column */}
+            <div className="col-span-12 lg:col-span-3">
+              <div className="bg-white/95 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa flex flex-col max-h-[calc(100vh-140px)] sticky top-6">
+                {/* Header */}
+                <div className="flex items-center justify-between pb-3 border-b border-cocoa/10">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-xl bg-candy/15 text-candy flex items-center justify-center font-bold">
+                      <Heart className="w-4 h-4 text-candy fill-candy" />
+                    </div>
+                    <div>
+                      <h2 className="font-extrabold text-sm tracking-tight text-cocoa">
+                        Saved Pack ({savedPets.length})
+                      </h2>
+                      {appliedCount > 0 && (
+                        <p className="text-xs font-black text-sunset">
+                          {appliedCount} Applied 💌
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Vertical List of Saved Pets */}
+                <div className="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1">
+                  {savedPets.length > 0 ? (
+                    savedPets.map((pet) => {
+                      const hasApplied = isApplied(pet.id);
+                      return (
+                        <div
+                          key={pet.id}
+                          onClick={() => onViewProfile(pet)}
+                          className="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer group flex flex-col gap-2"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <img
+                              src={pet.photos[0]}
+                              alt={pet.name}
+                              className="w-12 h-12 rounded-xl object-cover shrink-0 shadow-xs group-hover:scale-105 transition-transform"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1">
+                                <h3 className="font-extrabold text-xs text-cocoa truncate">
+                                  {pet.name}
+                                </h3>
+                                {hasApplied && (
+                                  <span className="bg-candy text-white text-xs font-black px-1.5 py-0.5 rounded-full shrink-0">
+                                    Applied
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-cocoa-muted font-medium truncate">
+                                {pet.breed}
+                              </p>
+                              <span className="text-xs font-black text-sunset">
+                                ★ {pet.matchScore}% Match
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-1 border-t border-slate-200/60">
+                            <span className="text-xs font-bold text-cocoa-muted">
+                              {pet.size} • {pet.gender}
+                            </span>
+                            <a
+                              href={pet.shelter.applicationUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (!hasApplied) {
+                                  onOutboundApply?.(pet);
+                                }
+                              }}
+                              className={`px-2.5 py-1 rounded-xl text-xs font-black transition-colors flex items-center gap-1 shadow-xs ${
+                                hasApplied
+                                  ? "bg-candy hover:bg-candy-dark text-white"
+                                  : "bg-sunset hover:bg-sunset-dark text-white"
+                              }`}
+                            >
+                              <span>{hasApplied ? "Applied" : "Apply"}</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="py-8 text-center text-cocoa-muted space-y-2">
+                      <div className="w-12 h-12 rounded-2xl bg-slate-100 text-cocoa-muted mx-auto flex items-center justify-center text-xl">
+                        🐾
+                      </div>
+                      <p className="text-xs font-bold text-cocoa">Your pack is empty</p>
+                      <p className="text-xs font-medium text-cocoa-muted max-w-[200px] mx-auto">
+                        Click <strong>Save &amp; Match</strong> on the card deck to shortlist companions here!
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer link to Full Dashboard */}
+                {savedPets.length > 0 && onOpenDashboard && (
+                  <div className="pt-3 border-t border-cocoa/10">
+                    <button
+                      type="button"
+                      onClick={onOpenDashboard}
+                      className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-cocoa text-xs font-black flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <span>Full Dashboard ({savedPets.length})</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-sunset" />
+                    </button>
+                  </div>
                 )}
               </div>
-              <span className="text-xs font-semibold text-cocoa-muted">
-                Click any pet to view full decoder
-              </span>
             </div>
-
-            {savedPets.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 max-h-[300px] overflow-y-auto pr-1">
-                {savedPets.map((pet) => {
-                  const hasApplied = isApplied(pet.id);
-                  return (
-                    <div
-                      key={pet.id}
-                      onClick={() => onViewProfile(pet)}
-                      className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2.5 hover:bg-slate-100 transition-all cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <img
-                          src={pet.photos[0]}
-                          alt={pet.name}
-                          className="w-12 h-12 rounded-xl object-cover shrink-0 shadow-sm group-hover:scale-105 transition-transform"
-                        />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <h3 className="font-extrabold text-xs text-cocoa truncate">
-                              {pet.name}
-                            </h3>
-                            {hasApplied && (
-                              <span className="bg-candy text-white text-xs font-extrabold px-2 py-0.5 rounded-full shrink-0">
-                                Applied
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-cocoa-muted font-medium truncate">
-                            {pet.breed}
-                          </p>
-                          <span className="text-xs font-bold text-sunset">
-                            ★ {pet.matchScore}% Match
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <a
-                          href={pet.shelter.applicationUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (!hasApplied) {
-                              onOutboundApply?.(pet);
-                            }
-                          }}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors flex items-center gap-1 shadow-sm ${
-                            hasApplied
-                              ? "bg-candy hover:bg-candy-dark text-white"
-                              : "bg-sunset hover:bg-sunset-dark text-white"
-                          }`}
-                        >
-                          <span>{hasApplied ? "Applied" : "Apply"}</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="py-7 text-center text-cocoa-muted space-y-1">
-                <p className="text-xs font-semibold">Your pack is currently empty</p>
-                <p className="text-xs">Click <strong>Save & Match</strong> on the left to shortlist companions here!</p>
-              </div>
-            )}
-
-            {savedPets.length > 0 && onOpenDashboard && (
-              <div className="pt-2 border-t border-cocoa/10 flex justify-end">
-                <button
-                  type="button"
-                  onClick={onOpenDashboard}
-                  className="text-xs font-black text-sunset hover:text-sunset-dark flex items-center gap-1 transition-colors"
-                >
-                  <span>Open Full Pack Dashboard ({savedPets.length})</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Panel 3: Interactive Shelter-Speak Decoder Carousel */}
-          <div className="bg-white/90 rounded-[28px] p-5 border border-cocoa/15 text-cocoa shadow-xl space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-mango flex items-center justify-center text-white shadow-xs">
-                  <HelpCircle className="w-3.5 h-3.5" />
-                </div>
-                <h3 className="font-extrabold text-xs text-sunset uppercase tracking-wider">
-                  Shelter-Speak Decoder: &ldquo;{currentTip.term}&rdquo;
-                </h3>
-              </div>
-              <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-lilac/50 text-cocoa border border-lilac">
-                {currentTip.tag}
-              </span>
-            </div>
-
-            <p className="text-xs text-cocoa-muted leading-relaxed font-medium pt-1">
-              {currentTip.meaning}
-            </p>
-
-            <div className="flex items-center justify-between pt-2">
-              <span className="text-xs font-bold text-cocoa-muted">
-                Tip {tipIndex + 1} of {SHELTER_SPEAK_TIPS.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => setTipIndex((prev) => (prev + 1) % SHELTER_SPEAK_TIPS.length)}
-                className="text-xs font-extrabold text-sunset hover:text-sunset-dark flex items-center gap-1 transition-colors"
-              >
-                <span>Next Decoder Tip</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-
-    </div>
+          </>
+        )}
 
       </main>
 
