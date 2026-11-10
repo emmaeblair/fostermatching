@@ -9,6 +9,7 @@ import { PetProfileModal } from "@/components/PetProfileModal";
 import { DailyPetDrop } from "@/components/DailyPetDrop";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { UserDashboard } from "@/components/dashboard/UserDashboard";
+import { WelcomeLocationScreen, SelectedLocationState } from "@/components/onboarding/WelcomeLocationScreen";
 import { AuthProvider } from "@/types/auth";
 
 export default function MatchingPage() {
@@ -16,6 +17,7 @@ export default function MatchingPage() {
   const auth = useAuth();
   const [activeTab, setActiveTab] = useState<"drop" | "deck">("deck");
   const [view, setView] = useState<"matching" | "dashboard">("matching");
+  const [isEditingLocation, setIsEditingLocation] = useState(false);
 
   // Intercept save action for unauthenticated visitors
   const handleSaveWithAuth = () => {
@@ -29,12 +31,54 @@ export default function MatchingPage() {
   };
 
   const handleSignIn = (provider: AuthProvider, email?: string) => {
-    const loggedInUser = auth.signIn(provider, email);
+    auth.signIn(provider, email);
     if (auth.pendingPetToSave) {
       deck.toggleSavePet(auth.pendingPetToSave);
       deck.handlePass();
     }
   };
+
+  const handleStartMatching = (location: SelectedLocationState) => {
+    deck.setUserLocation({
+      city: location.city,
+      state: location.state,
+      zip: location.zip,
+      radiusMiles: location.radiusMiles,
+    });
+    if (location.species) {
+      deck.setSelectedSpecies(location.species);
+    }
+    setIsEditingLocation(false);
+  };
+
+  // If location isn't loaded yet from storage, render a gentle background
+  if (!deck.isLocationLoaded) {
+    return <div className="min-h-screen bg-biscuit" />;
+  }
+
+  // Show Welcome & Location Screen on first arrival or when user clicks to change location
+  if (!deck.userLocation || isEditingLocation) {
+    return (
+      <WelcomeLocationScreen
+        onStartMatching={handleStartMatching}
+        initialLocation={
+          deck.userLocation
+            ? {
+                city: deck.userLocation.city,
+                state: deck.userLocation.state,
+                zip: deck.userLocation.zip,
+                radiusMiles: deck.userLocation.radiusMiles,
+                species: deck.selectedSpecies,
+              }
+            : undefined
+        }
+        onSkip={() => {
+          deck.setUserLocation({ city: "Seattle", state: "WA", radiusMiles: 25 });
+          setIsEditingLocation(false);
+        }}
+      />
+    );
+  }
 
   return (
     <>
@@ -90,6 +134,8 @@ export default function MatchingPage() {
               isAuthenticated={auth.isAuthenticated}
               onOpenSignIn={() => auth.openAuthModal()}
               onOpenDashboard={() => setView("dashboard")}
+              userLocation={deck.userLocation}
+              onChangeLocation={() => setIsEditingLocation(true)}
             />
           </div>
 
@@ -111,6 +157,8 @@ export default function MatchingPage() {
               isAuthenticated={auth.isAuthenticated}
               onOpenSignIn={() => auth.openAuthModal()}
               onOpenDashboard={() => setView("dashboard")}
+              userLocation={deck.userLocation}
+              onChangeLocation={() => setIsEditingLocation(true)}
             />
           </div>
         </>

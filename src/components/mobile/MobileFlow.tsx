@@ -2,9 +2,10 @@
 
 import { Pet, Species } from "@/types/pet";
 import { User } from "@/types/auth";
+import { UserLocation } from "@/hooks/usePetDeck";
 import { PetCard } from "@/components/PetCard";
 import { SessionTray } from "@/components/SessionTray";
-import { RotateCcw, LogIn } from "lucide-react";
+import { RotateCcw, LogIn, MapPin } from "lucide-react";
 
 interface MobileFlowProps {
   activePet?: Pet;
@@ -23,6 +24,8 @@ interface MobileFlowProps {
   isAuthenticated?: boolean;
   onOpenSignIn?: () => void;
   onOpenDashboard?: () => void;
+  userLocation?: UserLocation | null;
+  onChangeLocation?: () => void;
 }
 
 export function MobileFlow({
@@ -42,6 +45,8 @@ export function MobileFlow({
   isAuthenticated,
   onOpenSignIn,
   onOpenDashboard,
+  userLocation,
+  onChangeLocation,
 }: MobileFlowProps) {
   return (
     <main className="min-h-screen px-4 py-4 flex flex-col justify-between max-w-sm mx-auto bg-biscuit selection:bg-candy selection:text-white">
@@ -106,6 +111,20 @@ export function MobileFlow({
           </div>
         </div>
       </header>
+
+      {/* Mobile Location Bar */}
+      <div className="flex items-center justify-between pb-1 px-1">
+        <button
+          type="button"
+          onClick={onChangeLocation}
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-black backdrop-blur-sm border border-white/25 active:scale-95 transition-all"
+          title="Change search location"
+        >
+          <MapPin className="w-3.5 h-3.5 text-buttercup shrink-0" />
+          <span>{userLocation ? `${userLocation.city}, ${userLocation.state} (${userLocation.radiusMiles}mi)` : "Seattle, WA • 25mi"}</span>
+          <span className="text-white/70 underline underline-offset-2 ml-0.5 font-bold">Edit</span>
+        </button>
+      </div>
 
       {/* Toast */}
       <div className="h-6 flex items-center justify-center">

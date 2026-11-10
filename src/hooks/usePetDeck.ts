@@ -10,6 +10,13 @@ export interface LifestyleFilterState {
   dogFriendlyOnly: boolean;
 }
 
+export interface UserLocation {
+  city: string;
+  state: string;
+  zip?: string;
+  radiusMiles: number;
+}
+
 export function usePetDeck() {
   const [selectedSpecies, setSelectedSpecies] = useState<Species | "all">("all");
   const [lifestyleFilters, setLifestyleFilters] = useState<LifestyleFilterState>({
@@ -17,12 +24,41 @@ export function usePetDeck() {
     catFriendlyOnly: false,
     dogFriendlyOnly: false,
   });
+  const [userLocation, setUserLocationState] = useState<UserLocation | null>(null);
+  const [isLocationLoaded, setIsLocationLoaded] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [savedPets, setSavedPets] = useState<Pet[]>([]);
   const [appliedPetIds, setAppliedPetIds] = useState<string[]>([]);
   const [inspectingPet, setInspectingPet] = useState<Pet | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [pendingApplyConfirmationPet, setPendingApplyConfirmationPet] = useState<Pet | null>(null);
+
+  // Load saved location on mount
+  useEffect(() => {
+    try {
+      const stored = typeof window !== "undefined" ? localStorage.getItem("adoptionmatch_location") : null;
+      if (stored) {
+        setUserLocationState(JSON.parse(stored));
+      }
+    } catch (e) {
+      console.error("Failed to read user location from storage", e);
+    } finally {
+      setIsLocationLoaded(true);
+    }
+  }, []);
+
+  const setUserLocation = useCallback((loc: UserLocation | null) => {
+    setUserLocationState(loc);
+    try {
+      if (loc) {
+        localStorage.setItem("adoptionmatch_location", JSON.stringify(loc));
+      } else {
+        localStorage.removeItem("adoptionmatch_location");
+      }
+    } catch (e) {
+      console.error("Failed to persist user location", e);
+    }
+  }, []);
 
   // Ref to track whether the active deck pet was acted upon (applied or saved) in the modal
   const activePetActedOnInModalRef = useRef(false);
@@ -54,9 +90,12 @@ export function usePetDeck() {
     };
   }, []);
 
-  // Filter available pets based on selected species & lifestyle toggles
+  // Filter available pets based on selected species, distance radius & lifestyle toggles
   const filteredPets = MOCK_PETS.filter((pet) => {
     if (selectedSpecies !== "all" && pet.species !== selectedSpecies) {
+      return false;
+    }
+    if (userLocation && pet.distanceMiles > userLocation.radiusMiles) {
       return false;
     }
     if (lifestyleFilters.apartmentOnly && !pet.compatibility.apartmentFriendly) {
@@ -231,6 +270,9 @@ export function usePetDeck() {
   }, [showToast]);
 
   return {
+    userLocation,
+    setUserLocation,
+    isLocationLoaded,
     selectedSpecies,
     setSelectedSpecies: (species: Species | "all") => {
       setSelectedSpecies(species);

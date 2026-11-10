@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pet, Species } from "@/types/pet";
 import { User } from "@/types/auth";
-import { LifestyleFilterState } from "@/hooks/usePetDeck";
+import { LifestyleFilterState, UserLocation } from "@/hooks/usePetDeck";
 import { PetCard } from "@/components/PetCard";
 import { LocalRescuesSidebar } from "@/components/public/LocalRescuesSidebar";
 import { 
@@ -66,6 +66,8 @@ interface DesktopFlowProps {
   isAuthenticated?: boolean;
   onOpenSignIn?: () => void;
   onOpenDashboard?: () => void;
+  userLocation?: UserLocation | null;
+  onChangeLocation?: () => void;
 }
 
 export function DesktopFlow({
@@ -91,6 +93,8 @@ export function DesktopFlow({
   isAuthenticated,
   onOpenSignIn,
   onOpenDashboard,
+  userLocation,
+  onChangeLocation,
 }: DesktopFlowProps) {
   const [tipIndex, setTipIndex] = useState(0);
 
@@ -157,10 +161,17 @@ export function DesktopFlow({
 
         {/* Right Actions: Auth Status, Dashboard & Location Badge */}
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2 text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-white/95 text-cocoa shadow-md border border-white/20">
-            <MapPin className="w-4 h-4 text-sunset" />
-            <span>Seattle, WA • 25 mi</span>
-          </div>
+          <button
+            type="button"
+            onClick={onChangeLocation}
+            className="flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-cocoa shadow-md border border-white/20 transition-all active:scale-95 group cursor-pointer"
+            title="Click to change your location or search radius"
+          >
+            <MapPin className="w-3.5 h-3.5 text-sunset group-hover:scale-110 transition-transform" />
+            <span>
+              {userLocation ? `${userLocation.city}, ${userLocation.state} • ${userLocation.radiusMiles} mi` : "Seattle, WA • 25 mi"}
+            </span>
+          </button>
 
           {isAuthenticated && user ? (
             <button
