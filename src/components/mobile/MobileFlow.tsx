@@ -1,9 +1,10 @@
 "use client";
 
 import { Pet, Species } from "@/types/pet";
+import { User } from "@/types/auth";
 import { PetCard } from "@/components/PetCard";
 import { SessionTray } from "@/components/SessionTray";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, LogIn } from "lucide-react";
 
 interface MobileFlowProps {
   activePet?: Pet;
@@ -18,6 +19,10 @@ interface MobileFlowProps {
   onViewProfile: (pet: Pet) => void;
   isApplied: (petId: string) => boolean;
   onOpenDrop?: () => void;
+  user?: User | null;
+  isAuthenticated?: boolean;
+  onOpenSignIn?: () => void;
+  onOpenDashboard?: () => void;
 }
 
 export function MobileFlow({
@@ -33,31 +38,47 @@ export function MobileFlow({
   onViewProfile,
   isApplied,
   onOpenDrop,
+  user,
+  isAuthenticated,
+  onOpenSignIn,
+  onOpenDashboard,
 }: MobileFlowProps) {
   return (
     <main className="min-h-screen px-4 py-4 flex flex-col justify-between max-w-sm mx-auto bg-biscuit selection:bg-candy selection:text-white">
       {/* Top Mobile Bar */}
-      <header className="flex items-center justify-between pb-2">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-white text-periwinkle flex items-center justify-center text-sm shadow-md border border-white/40 font-black">
+      <header className="flex items-center justify-between pb-2 gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-white text-periwinkle flex items-center justify-center text-sm shadow-md border border-white/40 font-black shrink-0">
             🐾
           </div>
-          <h1 className="font-extrabold text-base tracking-tight text-white">
+          <h1 className="font-extrabold text-base tracking-tight text-white truncate">
             AdoptionMatch
           </h1>
-          {onOpenDrop && (
-            <button
-              type="button"
-              onClick={onOpenDrop}
-              className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-mango text-cocoa shadow-xs"
-            >
-              ✨ Drop
-            </button>
-          )}
         </div>
 
-        {/* Mini Species Toggle */}
-        <div className="flex items-center gap-1 bg-white/95 p-0.5 rounded-full border border-white/20 text-xs font-bold shadow-sm">
+        <div className="flex items-center gap-1.5 shrink-0">
+          {isAuthenticated && user ? (
+            <button
+              type="button"
+              onClick={onOpenDashboard}
+              className="px-2.5 py-1 rounded-full bg-white/95 text-cocoa text-xs font-black shadow-xs"
+              title="View your saved pack dashboard"
+            >
+              Pack ({savedPets.length})
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenSignIn}
+              className="px-2.5 py-1 rounded-full bg-white/95 text-cocoa text-xs font-black shadow-xs flex items-center gap-1"
+            >
+              <LogIn className="w-3 h-3 text-sunset" />
+              <span>Sign In</span>
+            </button>
+          )}
+
+          {/* Mini Species Toggle */}
+          <div className="flex items-center gap-1 bg-white/95 p-0.5 rounded-full border border-white/20 text-xs font-bold shadow-sm">
           <button
             onClick={() => onSelectSpecies("all")}
             className={`px-2.5 py-1 rounded-full transition-all ${
@@ -74,14 +95,15 @@ export function MobileFlow({
           >
             🐶
           </button>
-          <button
-            onClick={() => onSelectSpecies("cat")}
-            className={`px-2.5 py-1 rounded-full transition-all ${
-              selectedSpecies === "cat" ? "bg-sunset text-white shadow-xs" : "text-cocoa"
-            }`}
-          >
-            🐱
-          </button>
+            <button
+              onClick={() => onSelectSpecies("cat")}
+              className={`px-2.5 py-1 rounded-full transition-all ${
+                selectedSpecies === "cat" ? "bg-sunset text-white shadow-xs" : "text-cocoa"
+              }`}
+            >
+              🐱
+            </button>
+          </div>
         </div>
       </header>
 

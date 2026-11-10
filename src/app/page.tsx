@@ -2,19 +2,58 @@
 
 import { useState } from "react";
 import { usePetDeck } from "@/hooks/usePetDeck";
+import { useAuth } from "@/hooks/useAuth";
 import { DesktopFlow } from "@/components/desktop/DesktopFlow";
 import { MobileFlow } from "@/components/mobile/MobileFlow";
 import { PetProfileModal } from "@/components/PetProfileModal";
 import { DailyPetDrop } from "@/components/DailyPetDrop";
+import { AuthModal } from "@/components/auth/AuthModal";
+import { UserDashboard } from "@/components/dashboard/UserDashboard";
+import { AuthProvider } from "@/types/auth";
 
 export default function MatchingPage() {
   const deck = usePetDeck();
-  // Daily pets drop intro is temporarily paused while design principles are refined; defaulting to core deck
+  const auth = useAuth();
   const [activeTab, setActiveTab] = useState<"drop" | "deck">("deck");
+  const [view, setView] = useState<"matching" | "dashboard">("matching");
+
+  // Intercept save action for unauthenticated visitors
+  const handleSaveWithAuth = () => {
+    if (!auth.isAuthenticated) {
+      if (deck.activePet) {
+        auth.openAuthModal(deck.activePet);
+      }
+      return;
+    }
+    deck.handleSave();
+  };
+
+  const handleSignIn = (provider: AuthProvider, email?: string) => {
+    const loggedInUser = auth.signIn(provider, email);
+    if (auth.pendingPetToSave) {
+      deck.toggleSavePet(auth.pendingPetToSave);
+      deck.handlePass();
+    }
+  };
 
   return (
     <>
-      {activeTab === "drop" ? (
+      {view === "dashboard" && auth.isAuthenticated && auth.user ? (
+        <UserDashboard
+          user={auth.user}
+          savedPets={deck.savedPets}
+          appliedPetIds={deck.appliedPetIds}
+          isApplied={deck.isApplied}
+          onViewProfile={deck.openProfile}
+          onRemoveFromPack={deck.toggleSavePet}
+          onOutboundApply={deck.recordOutboundApplyClick}
+          onReturnToMatching={() => setView("matching")}
+          onSignOut={() => {
+            auth.signOut();
+            setView("matching");
+          }}
+        />
+      ) : activeTab === "drop" ? (
         <DailyPetDrop
           savedPets={deck.savedPets}
           onToggleSave={deck.toggleSavePet}
@@ -41,12 +80,16 @@ export default function MatchingPage() {
               totalCount={deck.totalCount}
               currentIndex={deck.currentIndex}
               onPass={deck.handlePass}
-              onSave={deck.handleSave}
+              onSave={handleSaveWithAuth}
               onRestart={deck.handleRestart}
               toastMessage={deck.toastMessage}
               onViewProfile={deck.openProfile}
               isApplied={deck.isApplied}
               onOutboundApply={deck.recordOutboundApplyClick}
+              user={auth.user}
+              isAuthenticated={auth.isAuthenticated}
+              onOpenSignIn={() => auth.openAuthModal()}
+              onOpenDashboard={() => setView("dashboard")}
             />
           </div>
 
@@ -59,15 +102,27 @@ export default function MatchingPage() {
               selectedSpecies={deck.selectedSpecies}
               onSelectSpecies={deck.setSelectedSpecies}
               onPass={deck.handlePass}
-              onSave={deck.handleSave}
+              onSave={handleSaveWithAuth}
               onRestart={deck.handleRestart}
               toastMessage={deck.toastMessage}
               onViewProfile={deck.openProfile}
               isApplied={deck.isApplied}
+              user={auth.user}
+              isAuthenticated={auth.isAuthenticated}
+              onOpenSignIn={() => auth.openAuthModal()}
+              onOpenDashboard={() => setView("dashboard")}
             />
           </div>
         </>
       )}
+
+      {/* Auth Modal (Sign In / Register) */}
+      <AuthModal
+        isOpen={auth.isAuthModalOpen}
+        onClose={auth.closeAuthModal}
+        targetPet={auth.pendingPetToSave}
+        onSignIn={handleSignIn}
+      />
 
       {/* Specific Pet Profile / Detail View Modal */}
       {deck.inspectingPet && (
@@ -108,7 +163,7 @@ export default function MatchingPage() {
               <button
                 type="button"
                 onClick={deck.dismissApplicationConfirmation}
-                className="px-4 py-2 rounded-full bg-white hover:bg-biscuit/40 text-cocoa border border-cocoa/20 text-xs font-extrabold transition-all active:scale-95"
+                className="px-4 py-2 rounded-full bg-white hover:bg-slate-100 text-cocoa border border-cocoa/20 text-xs font-extrabold transition-all active:scale-95"
               >
                 No, just browsing
               </button>

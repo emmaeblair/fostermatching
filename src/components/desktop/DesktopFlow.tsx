@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { Pet, Species } from "@/types/pet";
+import { User } from "@/types/auth";
 import { LifestyleFilterState } from "@/hooks/usePetDeck";
 import { PetCard } from "@/components/PetCard";
+import { LocalRescuesSidebar } from "@/components/public/LocalRescuesSidebar";
 import { 
   Sparkles, 
   MapPin, 
@@ -13,7 +15,9 @@ import {
   HelpCircle, 
   Keyboard, 
   ChevronRight, 
-  Filter 
+  Filter,
+  LogIn,
+  ArrowRight
 } from "lucide-react";
 
 const SHELTER_SPEAK_TIPS = [
@@ -58,6 +62,10 @@ interface DesktopFlowProps {
   isApplied: (petId: string) => boolean;
   onOpenDrop?: () => void;
   onOutboundApply?: (pet: Pet) => void;
+  user?: User | null;
+  isAuthenticated?: boolean;
+  onOpenSignIn?: () => void;
+  onOpenDashboard?: () => void;
 }
 
 export function DesktopFlow({
@@ -79,6 +87,10 @@ export function DesktopFlow({
   isApplied,
   onOpenDrop,
   onOutboundApply,
+  user,
+  isAuthenticated,
+  onOpenSignIn,
+  onOpenDashboard,
 }: DesktopFlowProps) {
   const [tipIndex, setTipIndex] = useState(0);
 
@@ -143,23 +155,35 @@ export function DesktopFlow({
           </button>
         </div>
 
-        {/* Right Actions: Daily Drop & Location Badge */}
+        {/* Right Actions: Auth Status, Dashboard & Location Badge */}
         <div className="flex items-center gap-2.5">
-          {onOpenDrop && (
-            <button
-              type="button"
-              onClick={onOpenDrop}
-              className="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-mango hover:bg-mango-dark text-cocoa shadow-md transition-all flex items-center gap-1.5 border border-white/30 active:scale-95"
-            >
-              <Sparkles className="w-3.5 h-3.5 fill-cocoa" />
-              <span>Daily Drop</span>
-            </button>
-          )}
-
-          <div className="flex items-center gap-2 text-xs font-extrabold px-4 py-1.5 rounded-full bg-white/95 text-cocoa shadow-md border border-white/20">
+          <div className="flex items-center gap-2 text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-white/95 text-cocoa shadow-md border border-white/20">
             <MapPin className="w-4 h-4 text-sunset" />
             <span>Seattle, WA • 25 mi</span>
           </div>
+
+          {isAuthenticated && user ? (
+            <button
+              type="button"
+              onClick={onOpenDashboard}
+              className="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-cocoa text-xs font-extrabold shadow-md border border-white/20 transition-all flex items-center gap-2 active:scale-95"
+              title="Open your Saved Pack Dashboard"
+            >
+              <span className="w-5 h-5 rounded-full bg-periwinkle text-white text-xs font-black flex items-center justify-center">
+                {user.name.charAt(0)}
+              </span>
+              <span>My Pack ({savedPets.length})</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenSignIn}
+              className="px-4 py-1.5 rounded-full bg-white/95 hover:bg-white text-cocoa text-xs font-extrabold shadow-md border border-white/20 transition-all flex items-center gap-1.5 active:scale-95"
+            >
+              <LogIn className="w-3.5 h-3.5 text-sunset" />
+              <span>Sign In</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -230,11 +254,14 @@ export function DesktopFlow({
           )}
         </div>
 
-        {/* Right Column (7 Cols): The Pack Command Center */}
+        {/* Right Column (7 Cols): Authenticated Pack Command Center OR Public Rescues Sidebar */}
         <div className="col-span-7 space-y-5">
-          
-          {/* Panel 1: Interactive Lifestyle Filter Chips */}
-          <div className="bg-white/90 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
+          {!isAuthenticated ? (
+            <LocalRescuesSidebar onOpenSignIn={onOpenSignIn!} />
+          ) : (
+            <>
+              {/* Panel 1: Interactive Lifestyle Filter Chips */}
+              <div className="bg-white/90 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Filter className="w-4 h-4 text-cocoa" />
@@ -378,6 +405,19 @@ export function DesktopFlow({
                 <p className="text-xs">Click <strong>Save & Match</strong> on the left to shortlist companions here!</p>
               </div>
             )}
+
+            {savedPets.length > 0 && onOpenDashboard && (
+              <div className="pt-2 border-t border-cocoa/10 flex justify-end">
+                <button
+                  type="button"
+                  onClick={onOpenDashboard}
+                  className="text-xs font-black text-sunset hover:text-sunset-dark flex items-center gap-1 transition-colors"
+                >
+                  <span>Open Full Pack Dashboard ({savedPets.length})</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Panel 3: Interactive Shelter-Speak Decoder Carousel */}
@@ -414,8 +454,10 @@ export function DesktopFlow({
               </button>
             </div>
           </div>
+        </>
+      )}
 
-        </div>
+    </div>
 
       </main>
 
