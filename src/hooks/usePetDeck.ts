@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import { MOCK_PETS } from "@/data/mock-pets";
+import { MOCK_PETS, MOCK_ARCHIVED_PETS } from "@/data/mock-pets";
 import { Pet, Species } from "@/types/pet";
 
 export interface LifestyleFilterState {
@@ -55,6 +55,7 @@ export function usePetDeck() {
   const [inspectingPet, setInspectingPet] = useState<Pet | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [pendingApplyConfirmationPet, setPendingApplyConfirmationPet] = useState<Pet | null>(null);
+  const [archivedPets, setArchivedPets] = useState<Pet[]>(MOCK_ARCHIVED_PETS);
 
   // Load saved location on mount
   useEffect(() => {
@@ -115,6 +116,11 @@ export function usePetDeck() {
 
   // Filter available pets based on selected species, distance radius, lifestyle toggles & pet attributes
   const filteredPets = MOCK_PETS.filter((pet) => {
+    // 1. If a pet has already been saved to the pack, do not show it in the browsing stack
+    if (savedPets.some((p) => p.id === pet.id)) {
+      return false;
+    }
+
     if (selectedSpecies !== "all" && pet.species !== selectedSpecies) {
       return false;
     }
@@ -199,8 +205,12 @@ export function usePetDeck() {
       setSavedPets((prev) => [...prev, activePet]);
       showToast(`Added ${activePet.name} to your saved pack! 🎉`);
     }
-    setCurrentIndex((prev) => prev + 1);
-  }, [activePet, savedPets, showToast]);
+    // Since activePet is removed from filteredPets upon saving, the next companion naturally shifts to currentIndex.
+    // If the saved pet was the last one in the deck, advance currentIndex to trigger the completed deck state.
+    if (currentIndex >= filteredPets.length - 1) {
+      setCurrentIndex(filteredPets.length);
+    }
+  }, [activePet, savedPets, currentIndex, filteredPets.length, showToast]);
 
   const canPrev = currentIndex > 0;
   const canNext = currentIndex < filteredPets.length - 1;
@@ -386,6 +396,24 @@ export function usePetDeck() {
     showToast(`Marked as applied for ${pet.name} and saved to your pack! 💌`);
   }, [activePet, showToast]);
 
+  const archivePet = useCallback((pet: Pet, reason?: string) => {
+    setSavedPets((prev) => prev.filter((p) => p.id !== pet.id));
+    const archivedItem: Pet = {
+      ...pet,
+      status: "removed_from_shelter",
+      archivedReason: reason || "Listing removed by rescue syndication feed",
+      archivedDate: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+    };
+    setArchivedPets((prev) => [archivedItem, ...prev.filter((p) => p.id !== pet.id)]);
+    showToast(`Moved ${pet.name} to archive 📦`);
+  }, [showToast]);
+
+  const restoreArchivedPet = useCallback((pet: Pet) => {
+    setArchivedPets((prev) => prev.filter((p) => p.id !== pet.id));
+    setSavedPets((prev) => [...prev, { ...pet, status: "available" }]);
+    showToast(`Restored ${pet.name} to your active pack! 🐾`);
+  }, [showToast]);
+
   const dismissApplicationConfirmation = useCallback(() => {
     awaitingReturnRef.current = null;
     setPendingApplyConfirmationPet(null);
@@ -411,6 +439,9 @@ export function usePetDeck() {
     activePet,
     isDeckEmpty,
     savedPets,
+    archivedPets,
+    archivePet,
+    restoreArchivedPet,
     appliedPetIds,
     inspectingPet,
     toastMessage,

@@ -14,30 +14,37 @@ import {
   LogOut,
   Building2,
   Clock,
-  RotateCcw
+  RotateCcw,
+  Archive
 } from "lucide-react";
 
 interface UserDashboardProps {
   user: User;
   savedPets: Pet[];
+  archivedPets?: Pet[];
   appliedPetIds: string[];
   isApplied: (petId: string) => boolean;
   onViewProfile: (pet: Pet) => void;
   onRemoveFromPack: (pet: Pet) => void;
+  onArchivePet?: (pet: Pet, reason?: string) => void;
+  onRestoreArchivedPet?: (pet: Pet) => void;
   onOutboundApply?: (pet: Pet) => void;
   onReturnToMatching: () => void;
   onSignOut: () => void;
 }
 
-type StatusFilter = "all" | "applied" | "shortlisted";
+type StatusFilter = "all" | "applied" | "shortlisted" | "archived";
 
 export function UserDashboard({
   user,
   savedPets,
+  archivedPets = [],
   appliedPetIds,
   isApplied,
   onViewProfile,
   onRemoveFromPack,
+  onArchivePet,
+  onRestoreArchivedPet,
   onOutboundApply,
   onReturnToMatching,
   onSignOut,
@@ -80,13 +87,14 @@ export function UserDashboard({
   }, [savedPets.length, appliedCount]);
 
   const displayedPets = useMemo(() => {
+    if (filter === "archived") return archivedPets;
     return savedPets.filter((pet) => {
       const applied = isApplied(pet.id);
       if (filter === "applied") return applied;
       if (filter === "shortlisted") return !applied;
       return true;
     });
-  }, [savedPets, filter, isApplied]);
+  }, [savedPets, archivedPets, filter, isApplied]);
 
   return (
     <div className="min-h-screen bg-biscuit px-4 sm:px-8 py-7 max-w-6xl mx-auto flex flex-col justify-between selection:bg-sunset selection:text-white animate-fade-in text-cocoa">
@@ -148,7 +156,7 @@ export function UserDashboard({
         <div className="bg-white/95 rounded-[28px] p-4 sm:p-5 shadow-xl border border-white/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
           
           {/* Quick Metrics */}
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <div>
               <span className="text-xs font-bold text-cocoa-muted block">Total Saved</span>
               <span className="text-xl sm:text-2xl font-black text-cocoa">{savedPets.length}</span>
@@ -163,10 +171,15 @@ export function UserDashboard({
               <span className="text-xs font-bold text-cocoa-muted block">Shortlisted</span>
               <span className="text-xl sm:text-2xl font-black text-periwinkle">{shortlistedCount}</span>
             </div>
+            <div className="h-8 w-px bg-slate-200" />
+            <div>
+              <span className="text-xs font-bold text-cocoa-muted block">Archived</span>
+              <span className="text-xl sm:text-2xl font-black text-slate-500">{archivedPets.length}</span>
+            </div>
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-full border border-slate-200 self-start md:self-auto">
+          <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-full border border-slate-200 self-start md:self-auto">
             <button
               type="button"
               onClick={() => setFilter("all")}
@@ -200,6 +213,17 @@ export function UserDashboard({
             >
               Shortlisted ♥ ({shortlistedCount})
             </button>
+            <button
+              type="button"
+              onClick={() => setFilter("archived")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
+                filter === "archived"
+                  ? "bg-cocoa text-white shadow-sm"
+                  : "text-cocoa-muted hover:text-cocoa"
+              }`}
+            >
+              Archive 📦 ({archivedPets.length})
+            </button>
           </div>
 
         </div>
@@ -209,17 +233,30 @@ export function UserDashboard({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {displayedPets.map((pet) => {
               const hasApplied = isApplied(pet.id);
+              const isArchived = filter === "archived" || pet.status === "adopted" || pet.status === "removed_from_shelter";
               return (
                 <div
                   key={pet.id}
                   className="bg-white rounded-[28px] overflow-hidden shadow-xl border border-white/40 flex flex-col justify-between transition-all hover:shadow-2xl"
                 >
-                  {/* Card Image with Status Badges */}
-                  <div className="relative h-56 bg-slate-900 overflow-hidden">
+                  {/* Card Image with Status Badges (Click to open full profile) */}
+                  <div 
+                    onClick={() => onViewProfile(pet)}
+                    className="relative h-56 bg-slate-900 overflow-hidden cursor-pointer group"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onViewProfile(pet);
+                      }
+                    }}
+                    aria-label={`View profile for ${pet.name}`}
+                  >
                     <img
                       src={pet.photos[0]}
                       alt={pet.name}
-                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
 
                     {/* Match Score Badge */}
@@ -229,7 +266,12 @@ export function UserDashboard({
 
                     {/* Status Badge */}
                     <div className="absolute top-3 right-3">
-                      {hasApplied ? (
+                      {isArchived ? (
+                        <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-800 text-white shadow-md flex items-center gap-1 border border-white/30">
+                          <Archive className="w-3.5 h-3.5" />
+                          <span>{pet.status === "adopted" ? "Adopted 🎉" : "Archived"}</span>
+                        </span>
+                      ) : hasApplied ? (
                         <span className="text-xs font-black px-3 py-1 rounded-full bg-candy text-white shadow-md flex items-center gap-1 border border-white/30">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Applied</span>
@@ -247,11 +289,15 @@ export function UserDashboard({
                   <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
                     
                     <div>
-                      {/* Name - Breed */}
+                      {/* Name - Breed (Clickable to open profile) */}
                       <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="text-lg font-black text-cocoa tracking-tight leading-snug">
+                        <button
+                          type="button"
+                          onClick={() => onViewProfile(pet)}
+                          className="text-left text-lg font-black text-cocoa tracking-tight leading-snug hover:text-sunset transition-colors cursor-pointer"
+                        >
                           {pet.name} <span className="text-sm font-bold text-cocoa/75">— {pet.breed}</span>
-                        </h3>
+                        </button>
                         <span className="text-xs font-extrabold text-cocoa-muted shrink-0">
                           {pet.age}
                         </span>
@@ -262,6 +308,19 @@ export function UserDashboard({
                         <MapPin className="w-3.5 h-3.5 text-sunset shrink-0" />
                         <span>{pet.shelter.name} • {pet.distanceMiles} mi ({pet.shelter.city})</span>
                       </p>
+
+                      {/* Archived Notice Banner */}
+                      {isArchived && (
+                        <div className="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-medium text-cocoa-muted space-y-0.5 mt-2">
+                          <div className="font-extrabold text-cocoa flex items-center gap-1">
+                            <Archive className="w-3.5 h-3.5 text-cocoa-muted" />
+                            <span>{pet.archivedReason || "Listing removed by rescue syndication"}</span>
+                          </div>
+                          {pet.archivedDate && (
+                            <p className="text-xs text-cocoa-muted">Archived on {pet.archivedDate}</p>
+                          )}
+                        </div>
+                      )}
 
                       {/* Decoded Flags */}
                       <div className="flex flex-wrap gap-1.5 pt-2.5">
@@ -284,63 +343,98 @@ export function UserDashboard({
                     <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
                       <div className="flex items-center gap-2">
                         {/* Outbound Link Button */}
-                        <a
-                          href={pet.shelter.applicationUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => {
-                            if (!hasApplied) {
-                              onOutboundApply?.(pet);
-                            }
-                          }}
-                          className={`flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all shadow-sm ${
-                            hasApplied
-                              ? "bg-slate-100 hover:bg-slate-200 text-cocoa border border-slate-200"
-                              : "bg-sunset hover:bg-sunset-dark text-white"
-                          }`}
-                        >
-                          <span>{hasApplied ? "View Shelter Form" : "Apply on Shelter Site"}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
+                        {isArchived ? (
+                          <div className="flex-1 py-2.5 px-3 rounded-full text-xs font-bold bg-slate-100 text-cocoa-muted border border-slate-200 text-center flex items-center justify-center gap-1">
+                            <span>No longer on shelter site</span>
+                          </div>
+                        ) : (
+                          <a
+                            href={pet.shelter.applicationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => {
+                              if (!hasApplied) {
+                                onOutboundApply?.(pet);
+                              }
+                            }}
+                            className={`flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all shadow-sm ${
+                              hasApplied
+                                ? "bg-slate-100 hover:bg-slate-200 text-cocoa border border-slate-200"
+                                : "bg-sunset hover:bg-sunset-dark text-white"
+                            }`}
+                          >
+                            <span>{hasApplied ? "View Shelter Form" : "Apply on Shelter Site"}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
 
                         {/* View Profile Modal Button */}
                         <button
                           type="button"
                           onClick={() => onViewProfile(pet)}
-                          className="py-2.5 px-3.5 rounded-full bg-slate-100 hover:bg-slate-200 text-cocoa text-xs font-extrabold transition-all"
-                          title="View lifestyle decoder"
+                          className="py-2.5 px-3.5 rounded-full bg-periwinkle/15 hover:bg-periwinkle/25 text-periwinkle-dark text-xs font-extrabold transition-all flex items-center gap-1.5 active:scale-95 shrink-0"
+                          title="View full companion profile & lifestyle decoder"
                         >
-                          Decoder
+                          <Sparkles className="w-3.5 h-3.5 text-sunset" />
+                          <span>View Profile</span>
                         </button>
 
-                        {/* Remove from pack button with confirmation guardrail */}
-                        {confirmRemoveId === pet.id ? (
-                          <div className="flex items-center gap-1 bg-red-50 p-1 rounded-full border border-red-200 animate-fade-in shrink-0">
+                        {/* Restore, Archive, or Remove Actions */}
+                        {isArchived ? (
+                          onRestoreArchivedPet && (
                             <button
                               type="button"
-                              onClick={() => handleRemovePet(pet)}
-                              className="px-2.5 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-xs transition-all active:scale-95"
+                              onClick={() => onRestoreArchivedPet(pet)}
+                              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-periwinkle/20 hover:text-periwinkle text-cocoa-muted flex items-center justify-center transition-colors shrink-0"
+                              title="Restore companion to your active pack"
+                              aria-label={`Restore ${pet.name} to pack`}
                             >
-                              Confirm
+                              <RotateCcw className="w-3.5 h-3.5" />
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmRemoveId(null)}
-                              className="px-2 py-1 rounded-full bg-white hover:bg-slate-100 text-cocoa text-xs font-bold"
-                            >
-                              Cancel
-                            </button>
-                          </div>
+                          )
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmRemoveId(pet.id)}
-                            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-cocoa-muted flex items-center justify-center transition-colors shrink-0"
-                            title="Remove from saved pack"
-                            aria-label={`Remove ${pet.name} from pack`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <>
+                            {onArchivePet && (
+                              <button
+                                type="button"
+                                onClick={() => onArchivePet(pet)}
+                                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-cocoa-muted hover:text-cocoa flex items-center justify-center transition-colors shrink-0"
+                                title="Move companion to archive"
+                                aria-label={`Archive ${pet.name}`}
+                              >
+                                <Archive className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+
+                            {confirmRemoveId === pet.id ? (
+                              <div className="flex items-center gap-1 bg-red-50 p-1 rounded-full border border-red-200 animate-fade-in shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemovePet(pet)}
+                                  className="px-2.5 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-xs transition-all active:scale-95"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmRemoveId(null)}
+                                  className="px-2 py-1 rounded-full bg-white hover:bg-slate-100 text-cocoa text-xs font-bold"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmRemoveId(pet.id)}
+                                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-cocoa-muted flex items-center justify-center transition-colors shrink-0"
+                                title="Remove from saved pack"
+                                aria-label={`Remove ${pet.name} from pack`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -353,18 +447,22 @@ export function UserDashboard({
         ) : (
           <div className="bg-white/95 rounded-[32px] p-8 sm:p-12 text-center shadow-xl border border-white/30 space-y-4 max-w-lg mx-auto">
             <div className="w-16 h-16 rounded-full bg-slate-100 text-cocoa mx-auto flex items-center justify-center text-3xl shadow-inner">
-              {filter === "applied" ? "💌" : "🐾"}
+              {filter === "archived" ? "📦" : filter === "applied" ? "💌" : "🐾"}
             </div>
             <div className="space-y-1">
               <h3 className="text-xl font-extrabold text-cocoa">
-                {filter === "applied" 
+                {filter === "archived"
+                  ? "Archive is empty"
+                  : filter === "applied" 
                   ? "No shelter applications submitted yet" 
                   : filter === "shortlisted"
                   ? "All saved companions have been applied for!"
                   : "Your saved pack is empty"}
               </h3>
               <p className="text-xs font-semibold text-cocoa-muted leading-relaxed">
-                {filter === "applied"
+                {filter === "archived"
+                  ? "When a companion is adopted or removed from rescue listings, they will be preserved here so you never lose track of them."
+                  : filter === "applied"
                   ? "When you find a rescue companion you love, click 'Apply on Shelter Site' to track them here."
                   : "Return to the matching deck to browse local rescue dogs and cats and shortlist your favorites."}
               </p>

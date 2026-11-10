@@ -1,7 +1,7 @@
 "use client";
 
 import { PetAttributeFilters } from "@/hooks/usePetDeck";
-import { SlidersHorizontal, Check, RotateCcw } from "lucide-react";
+import { SlidersHorizontal, RotateCcw } from "lucide-react";
 
 interface PetAttributeFilterProps {
   attributeFilters: PetAttributeFilters;
@@ -32,10 +32,10 @@ const COLOR_OPTIONS = [
 ];
 
 const SIZE_OPTIONS: { label: string; value: PetAttributeFilters["size"] }[] = [
-  { label: "All", value: "all" },
-  { label: "Small (<25 lbs)", value: "Small" },
-  { label: "Medium (25–55 lbs)", value: "Medium" },
-  { label: "Large (55+ lbs)", value: "Large" },
+  { label: "All Sizes", value: "all" },
+  { label: "Small (<25 lb)", value: "Small" },
+  { label: "Medium (25–55 lb)", value: "Medium" },
+  { label: "Large (55+ lb)", value: "Large" },
 ];
 
 const GENDER_OPTIONS: { label: string; value: PetAttributeFilters["gender"] }[] = [
@@ -71,26 +71,26 @@ export function PetAttributeFilter({
   ].filter(Boolean).length;
 
   return (
-    <div className="bg-white/95 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-4">
+    <div className="bg-white/95 rounded-[24px] p-4 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-cocoa/10">
+      <div className="flex items-center justify-between pb-2.5 border-b border-cocoa/10">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-sunset/15 text-sunset-dark flex items-center justify-center font-bold">
-            <SlidersHorizontal className="w-4 h-4 text-sunset" />
+          <div className="w-7 h-7 rounded-lg bg-sunset/15 text-sunset flex items-center justify-center font-bold shrink-0">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-sunset" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-extrabold text-sm tracking-tight text-cocoa">
-                Pet Attribute Filter
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-extrabold text-xs sm:text-sm tracking-tight text-cocoa">
+                Pet Attribute Filters
               </h2>
               {activeCount > 0 && (
-                <span className="text-xs font-black px-2 py-0.5 rounded-full bg-sunset text-white shadow-xs">
-                  {activeCount} active
+                <span className="text-xs font-black px-1.5 py-0.2 rounded-full bg-sunset text-white shadow-xs">
+                  {activeCount}
                 </span>
               )}
             </div>
-            <p className="text-xs font-medium text-cocoa-muted">
-              Filter by physical &amp; behavioral traits
+            <p className="text-xs font-medium text-cocoa-muted leading-tight">
+              Physical &amp; social traits
             </p>
           </div>
         </div>
@@ -99,7 +99,7 @@ export function PetAttributeFilter({
           <button
             type="button"
             onClick={onResetFilters}
-            className="text-xs font-extrabold text-sunset hover:text-sunset-dark transition-colors flex items-center gap-1 active:scale-95"
+            className="text-xs font-extrabold text-sunset hover:text-sunset-dark transition-colors flex items-center gap-1 active:scale-95 shrink-0"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Reset</span>
@@ -107,51 +107,50 @@ export function PetAttributeFilter({
         )}
       </div>
 
-      {/* Row 1: Breed & Color Selects */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <label htmlFor="filter-breed-select" className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-            Breed
-          </label>
-          <select
-            id="filter-breed-select"
-            value={attributeFilters.breed}
-            onChange={(e) => onSetFilter("breed", e.target.value)}
-            className="w-full py-2 px-3 rounded-xl bg-slate-50 border-2 border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer"
-          >
-            {BREED_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-1">
-          <label htmlFor="filter-color-select" className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-            Color
-          </label>
-          <select
-            id="filter-color-select"
-            value={attributeFilters.color}
-            onChange={(e) => onSetFilter("color", e.target.value)}
-            className="w-full py-2 px-3 rounded-xl bg-slate-50 border-2 border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer"
-          >
-            {COLOR_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
+      {/* Breed Select */}
+      <div className="space-y-1">
+        <label htmlFor="filter-breed-select" className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
+          Breed
+        </label>
+        <select
+          id="filter-breed-select"
+          value={attributeFilters.breed}
+          onChange={(e) => onSetFilter("breed", e.target.value)}
+          className="w-full py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer truncate"
+        >
+          {BREED_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {/* Row 2: Size Range Pills */}
-      <div className="space-y-1.5">
+      {/* Color Select */}
+      <div className="space-y-1">
+        <label htmlFor="filter-color-select" className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
+          Color
+        </label>
+        <select
+          id="filter-color-select"
+          value={attributeFilters.color}
+          onChange={(e) => onSetFilter("color", e.target.value)}
+          className="w-full py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer truncate"
+        >
+          {COLOR_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Size Range: 2x2 Grid fits comfortably in sidebar */}
+      <div className="space-y-1">
         <label className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
           Size Range
         </label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5">
           {SIZE_OPTIONS.map((opt) => {
             const isSelected = attributeFilters.size === opt.value;
             return (
@@ -159,7 +158,7 @@ export function PetAttributeFilter({
                 key={opt.value}
                 type="button"
                 onClick={() => onSetFilter("size", opt.value)}
-                className={`py-1.5 px-2.5 rounded-xl text-xs font-extrabold border transition-all text-center ${
+                className={`py-1.5 px-2 rounded-xl text-xs font-extrabold border transition-all text-center truncate ${
                   isSelected
                     ? "bg-sunset text-white border-sunset shadow-xs"
                     : "bg-slate-50 border-slate-200 text-cocoa hover:bg-slate-100"
@@ -172,96 +171,93 @@ export function PetAttributeFilter({
         </div>
       </div>
 
-      {/* Row 3: Gender & Age Range */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {/* Gender */}
-        <div className="space-y-1.5">
-          <label className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-            Gender
-          </label>
-          <div className="grid grid-cols-3 gap-1.5">
-            {GENDER_OPTIONS.map((opt) => {
-              const isSelected = attributeFilters.gender === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => onSetFilter("gender", opt.value)}
-                  className={`py-1.5 px-2 rounded-xl text-xs font-extrabold border transition-all text-center ${
-                    isSelected
-                      ? "bg-sunset text-white border-sunset shadow-xs"
-                      : "bg-slate-50 border-slate-200 text-cocoa hover:bg-slate-100"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Age Range */}
-        <div className="space-y-1">
-          <label htmlFor="filter-age-select" className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-            Age Range
-          </label>
-          <select
-            id="filter-age-select"
-            value={attributeFilters.age}
-            onChange={(e) => onSetFilter("age", e.target.value as PetAttributeFilters["age"])}
-            className="w-full py-2 px-3 rounded-xl bg-slate-50 border-2 border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer"
-          >
-            {AGE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
+      {/* Gender: 3-column pill row */}
+      <div className="space-y-1">
+        <label className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
+          Gender
+        </label>
+        <div className="grid grid-cols-3 gap-1">
+          {GENDER_OPTIONS.map((opt) => {
+            const isSelected = attributeFilters.gender === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => onSetFilter("gender", opt.value)}
+                className={`py-1.5 px-1 rounded-xl text-xs font-extrabold border transition-all text-center truncate ${
+                  isSelected
+                    ? "bg-sunset text-white border-sunset shadow-xs"
+                    : "bg-slate-50 border-slate-200 text-cocoa hover:bg-slate-100"
+                }`}
+              >
                 {opt.label}
-              </option>
-            ))}
-          </select>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Row 4: Good With (Social Compatibility) */}
-      <div className="space-y-1.5 pt-1 border-t border-slate-100">
-        <label className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-          Good With (Social Compatibility)
+      {/* Age Range Select */}
+      <div className="space-y-1">
+        <label htmlFor="filter-age-select" className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
+          Age Range
         </label>
-        <div className="flex flex-wrap gap-2">
+        <select
+          id="filter-age-select"
+          value={attributeFilters.age}
+          onChange={(e) => onSetFilter("age", e.target.value as PetAttributeFilters["age"])}
+          className="w-full py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer truncate"
+        >
+          {AGE_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Good With (Social Compatibility) */}
+      <div className="space-y-1 pt-2 border-t border-slate-100">
+        <label className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
+          Good With
+        </label>
+        <div className="grid grid-cols-3 gap-1">
           <button
             type="button"
             onClick={() => onSetFilter("goodWithDogs", !attributeFilters.goodWithDogs)}
-            className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+            className={`py-1.5 px-1 rounded-xl text-xs font-extrabold transition-all border text-center truncate ${
               attributeFilters.goodWithDogs
                 ? "bg-sunset text-white border-sunset shadow-xs"
                 : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
             }`}
+            title="Good with other dogs"
           >
-            {attributeFilters.goodWithDogs && <Check className="w-3.5 h-3.5" />}
-            <span>🐶 Other Dogs</span>
+            <span>🐶 Dogs</span>
           </button>
 
           <button
             type="button"
             onClick={() => onSetFilter("goodWithCats", !attributeFilters.goodWithCats)}
-            className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+            className={`py-1.5 px-1 rounded-xl text-xs font-extrabold transition-all border text-center truncate ${
               attributeFilters.goodWithCats
                 ? "bg-sunset text-white border-sunset shadow-xs"
                 : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
             }`}
+            title="Good with cats"
           >
-            {attributeFilters.goodWithCats && <Check className="w-3.5 h-3.5" />}
             <span>🐱 Cats</span>
           </button>
 
           <button
             type="button"
             onClick={() => onSetFilter("goodWithKids", !attributeFilters.goodWithKids)}
-            className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+            className={`py-1.5 px-1 rounded-xl text-xs font-extrabold transition-all border text-center truncate ${
               attributeFilters.goodWithKids
                 ? "bg-sunset text-white border-sunset shadow-xs"
                 : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
             }`}
+            title="Good with kids"
           >
-            {attributeFilters.goodWithKids && <Check className="w-3.5 h-3.5" />}
             <span>👶 Kids</span>
           </button>
         </div>

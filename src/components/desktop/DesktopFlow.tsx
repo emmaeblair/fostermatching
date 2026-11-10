@@ -255,9 +255,9 @@ export function DesktopFlow({
       {/* Main Desktop Grid: Rebalanced Hero-First Hierarchy */}
       <main className={`grid grid-cols-12 ${isAuthenticated ? "gap-6" : "gap-8"} items-start my-auto py-2`}>
         
-        {/* Left Column (When Authenticated): Filters & Educational Tips */}
+        {/* Left Column (When Authenticated): Filters */}
         {isAuthenticated && (
-          <div className="col-span-12 lg:col-span-3 space-y-4">
+          <div className="col-span-12 lg:col-span-3 space-y-3.5">
             {/* Pet Attribute Filter: Baseline filters for breed, size ranges, male/female, age, color, good with dogs/cats/kids */}
             {attributeFilters && onSetAttributeFilter && onResetAttributeFilters && (
               <PetAttributeFilter
@@ -269,11 +269,11 @@ export function DesktopFlow({
             )}
 
             {/* Lifestyle Compatibility Filters */}
-            <div className="bg-white/95 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-cocoa" />
-                  <h2 className="font-extrabold text-sm tracking-tight">
+            <div className="bg-white/95 rounded-[24px] p-4 shadow-xl border border-cocoa/15 text-cocoa space-y-2.5">
+              <div className="flex items-center justify-between pb-1.5 border-b border-cocoa/10">
+                <div className="flex items-center gap-1.5">
+                  <Filter className="w-3.5 h-3.5 text-sunset" />
+                  <h2 className="font-extrabold text-xs sm:text-sm tracking-tight">
                     Lifestyle Compatibility
                   </h2>
                 </div>
@@ -283,81 +283,55 @@ export function DesktopFlow({
                     onClick={onResetFilters}
                     className="text-xs font-extrabold text-sunset hover:underline"
                   >
-                    Reset All
+                    Reset
                   </button>
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2 pt-0.5">
+              <div className="flex flex-col gap-1.5">
                 <button
                   type="button"
                   onClick={() => onToggleLifestyleFilter("apartmentOnly")}
-                  className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+                  className={`w-full py-1.5 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-between border ${
                     lifestyleFilters.apartmentOnly
-                      ? "bg-sunset text-white border-sunset shadow-sm"
-                      : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
+                      ? "bg-sunset text-white border-sunset shadow-xs"
+                      : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   <span>🏢 Apartment Friendly</span>
+                  <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-xs font-black ${lifestyleFilters.apartmentOnly ? "bg-white text-sunset" : "border border-slate-300"}`}>
+                    {lifestyleFilters.apartmentOnly && "✓"}
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onToggleLifestyleFilter("catFriendlyOnly")}
-                  className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+                  className={`w-full py-1.5 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-between border ${
                     lifestyleFilters.catFriendlyOnly
-                      ? "bg-sunset text-white border-sunset shadow-sm"
-                      : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
+                      ? "bg-sunset text-white border-sunset shadow-xs"
+                      : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   <span>🐱 Safe with Cats</span>
+                  <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-xs font-black ${lifestyleFilters.catFriendlyOnly ? "bg-white text-sunset" : "border border-slate-300"}`}>
+                    {lifestyleFilters.catFriendlyOnly && "✓"}
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onToggleLifestyleFilter("dogFriendlyOnly")}
-                  className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+                  className={`w-full py-1.5 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-between border ${
                     lifestyleFilters.dogFriendlyOnly
-                      ? "bg-sunset text-white border-sunset shadow-sm"
-                      : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
+                      ? "bg-sunset text-white border-sunset shadow-xs"
+                      : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   <span>🐶 Friendly with Dogs</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Interactive Shelter-Speak Decoder Carousel */}
-            <div className="bg-white/95 rounded-[28px] p-5 border border-cocoa/15 text-cocoa shadow-xl space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-mango flex items-center justify-center text-white shadow-xs">
-                    <HelpCircle className="w-3.5 h-3.5" />
-                  </div>
-                  <h3 className="font-extrabold text-xs text-sunset uppercase tracking-wider">
-                    Decoder: &ldquo;{currentTip.term}&rdquo;
-                  </h3>
-                </div>
-                <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-lilac/50 text-cocoa border border-lilac">
-                  {currentTip.tag}
-                </span>
-              </div>
-
-              <p className="text-xs text-cocoa-muted leading-relaxed font-medium pt-1">
-                {currentTip.meaning}
-              </p>
-
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-xs font-bold text-cocoa-muted">
-                  Tip {tipIndex + 1} of {SHELTER_SPEAK_TIPS.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setTipIndex((prev) => (prev + 1) % SHELTER_SPEAK_TIPS.length)}
-                  className="text-xs font-extrabold text-sunset hover:text-sunset-dark flex items-center gap-1 transition-colors"
-                >
-                  <span>Next Tip</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-xs font-black ${lifestyleFilters.dogFriendlyOnly ? "bg-white text-sunset" : "border border-slate-300"}`}>
+                    {lifestyleFilters.dogFriendlyOnly && "✓"}
+                  </span>
                 </button>
               </div>
             </div>
@@ -382,6 +356,7 @@ export function DesktopFlow({
                 onNext={onNext}
                 currentNumber={currentNumber}
                 totalNumber={totalCount}
+                isAuthenticated={isAuthenticated}
               />
 
               {/* Keyboard Navigation Tip */}
@@ -426,125 +401,176 @@ export function DesktopFlow({
           )}
         </div>
 
-        {/* Right Column: Public Visitor Local Rescues Sidebar OR Authenticated Saved Pack */}
+        {/* Right Column: Public Visitor Local Rescues Sidebar OR Authenticated Saved Pack + Decoder */}
         {!isAuthenticated ? (
           <div className="col-span-12 lg:col-span-6 space-y-5">
             <LocalRescuesSidebar onOpenSignIn={onOpenSignIn!} />
           </div>
         ) : (
-          <div className="col-span-12 lg:col-span-3">
-              <div className="bg-white/95 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa flex flex-col max-h-[calc(100vh-140px)] sticky top-6">
-                {/* Header */}
-                <div className="flex items-center justify-between pb-3 border-b border-cocoa/10">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-candy/15 text-candy flex items-center justify-center font-bold">
-                      <Heart className="w-4 h-4 text-candy fill-candy" />
-                    </div>
-                    <div>
-                      <h2 className="font-extrabold text-sm tracking-tight text-cocoa">
-                        Saved Pack ({savedPets.length})
-                      </h2>
-                      {appliedCount > 0 && (
-                        <p className="text-xs font-black text-sunset">
-                          {appliedCount} Applied 💌
-                        </p>
-                      )}
-                    </div>
+          <div className="col-span-12 lg:col-span-3 space-y-3.5">
+            {/* Saved Pack (Capped at 2 items max to keep screen balanced) */}
+            <div className="bg-white/95 rounded-[24px] p-4 shadow-xl border border-cocoa/15 text-cocoa flex flex-col">
+              {/* Header */}
+              <div className="flex items-center justify-between pb-2.5 border-b border-cocoa/10">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-candy/15 text-candy flex items-center justify-center font-bold">
+                    <Heart className="w-3.5 h-3.5 text-candy fill-candy" />
+                  </div>
+                  <div>
+                    <h2 className="font-extrabold text-xs sm:text-sm tracking-tight text-cocoa">
+                      Saved Pack ({savedPets.length})
+                    </h2>
+                    {appliedCount > 0 && (
+                      <p className="text-xs font-black text-sunset leading-tight">
+                        {appliedCount} Applied 💌
+                      </p>
+                    )}
                   </div>
                 </div>
+              </div>
 
-                {/* Vertical List of Saved Pets */}
-                <div className="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1">
-                  {savedPets.length > 0 ? (
-                    savedPets.map((pet) => {
-                      const hasApplied = isApplied(pet.id);
-                      return (
-                        <div
-                          key={pet.id}
-                          onClick={() => onViewProfile(pet)}
-                          className="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer group flex flex-col gap-2"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <img
-                              src={pet.photos[0]}
-                              alt={pet.name}
-                              className="w-12 h-12 rounded-xl object-cover shrink-0 shadow-xs group-hover:scale-105 transition-transform"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1">
-                                <h3 className="font-extrabold text-xs text-cocoa truncate">
-                                  {pet.name}
-                                </h3>
-                                {hasApplied && (
-                                  <span className="bg-candy text-white text-xs font-black px-1.5 py-0.5 rounded-full shrink-0">
-                                    Applied
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-xs text-cocoa-muted font-medium truncate">
-                                {pet.breed}
-                              </p>
-                              <span className="text-xs font-black text-sunset">
-                                ★ {pet.matchScore}% Match
-                              </span>
+              {/* Vertical List of Saved Pets: Max 2 displayed */}
+              <div className="py-2.5 space-y-2">
+                {savedPets.length > 0 ? (
+                  savedPets.slice(0, 2).map((pet) => {
+                    const hasApplied = isApplied(pet.id);
+                    return (
+                      <div
+                        key={pet.id}
+                        onClick={() => onViewProfile(pet)}
+                        className="p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer group flex flex-col gap-1.5"
+                      >
+                        <div className="flex items-center gap-2">
+                          <img
+                            src={pet.photos[0]}
+                            alt={pet.name}
+                            className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-xs group-hover:scale-105 transition-transform"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <h3 className="font-extrabold text-xs text-cocoa truncate">
+                                {pet.name}
+                              </h3>
+                              {hasApplied ? (
+                                <span className="bg-candy text-white text-xs font-black px-1.5 py-0.2 rounded-full shrink-0">
+                                  Applied
+                                </span>
+                              ) : (
+                                <span className="text-xs font-black text-sunset shrink-0">
+                                  ★ {pet.matchScore}%
+                                </span>
+                              )}
                             </div>
-                          </div>
-
-                          <div className="flex items-center justify-between pt-1 border-t border-slate-200/60">
-                            <span className="text-xs font-bold text-cocoa-muted">
-                              {pet.size} • {pet.gender}
-                            </span>
-                            <a
-                              href={pet.shelter.applicationUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (!hasApplied) {
-                                  onOutboundApply?.(pet);
-                                }
-                              }}
-                              className={`px-2.5 py-1 rounded-xl text-xs font-black transition-colors flex items-center gap-1 shadow-xs ${
-                                hasApplied
-                                  ? "bg-candy hover:bg-candy-dark text-white"
-                                  : "bg-sunset hover:bg-sunset-dark text-white"
-                              }`}
-                            >
-                              <span>{hasApplied ? "Applied" : "Apply"}</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
+                            <p className="text-xs font-semibold text-cocoa-muted truncate">
+                              {pet.breed}
+                            </p>
                           </div>
                         </div>
-                      );
-                    })
-                  ) : (
-                    <div className="py-8 text-center text-cocoa-muted space-y-2">
-                      <div className="w-12 h-12 rounded-2xl bg-slate-100 text-cocoa-muted mx-auto flex items-center justify-center text-xl">
-                        🐾
-                      </div>
-                      <p className="text-xs font-bold text-cocoa">Your pack is empty</p>
-                      <p className="text-xs font-medium text-cocoa-muted max-w-[200px] mx-auto">
-                        Click <strong>Save &amp; Match</strong> on the card deck to shortlist companions here!
-                      </p>
-                    </div>
-                  )}
-                </div>
 
-                {/* Footer link to Full Dashboard */}
-                {savedPets.length > 0 && onOpenDashboard && (
-                  <div className="pt-3 border-t border-cocoa/10">
-                    <button
-                      type="button"
-                      onClick={onOpenDashboard}
-                      className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-cocoa text-xs font-black flex items-center justify-center gap-1.5 transition-colors"
-                    >
-                      <span>Full Dashboard ({savedPets.length})</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-sunset" />
-                    </button>
+                        <div className="flex items-center justify-between pt-1 border-t border-slate-200/60">
+                          <span className="text-xs font-bold text-cocoa-muted">
+                            {pet.size} • {pet.gender}
+                          </span>
+                          <a
+                            href={pet.shelter.applicationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!hasApplied) {
+                                onOutboundApply?.(pet);
+                              }
+                            }}
+                            className={`px-2 py-0.5 rounded-lg text-xs font-black transition-colors flex items-center gap-1 shadow-xs ${
+                              hasApplied
+                                ? "bg-candy hover:bg-candy-dark text-white"
+                                : "bg-sunset hover:bg-sunset-dark text-white"
+                            }`}
+                          >
+                            <span>{hasApplied ? "Applied" : "Apply"}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="py-6 text-center text-cocoa-muted space-y-1.5">
+                    <div className="w-10 h-10 rounded-xl bg-slate-100 text-cocoa-muted mx-auto flex items-center justify-center text-lg">
+                      🐾
+                    </div>
+                    <p className="text-xs font-bold text-cocoa">Your pack is empty</p>
+                    <p className="text-xs font-medium text-cocoa-muted max-w-[180px] mx-auto">
+                      Click <strong>Save &amp; Match</strong> to shortlist companions here!
+                    </p>
                   </div>
                 )}
               </div>
+
+              {/* If more than 2 saved pets, show compact count pill */}
+              {savedPets.length > 2 && onOpenDashboard && (
+                <div className="pt-1 pb-1">
+                  <button
+                    type="button"
+                    onClick={onOpenDashboard}
+                    className="w-full py-1.5 px-2.5 rounded-xl bg-periwinkle/15 hover:bg-periwinkle/25 text-periwinkle-dark text-xs font-extrabold flex items-center justify-between transition-colors border border-periwinkle/25"
+                  >
+                    <span>+{savedPets.length - 2} more in pack</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-sunset" />
+                  </button>
+                </div>
+              )}
+
+              {/* Footer link to Full Dashboard */}
+              {savedPets.length > 0 && onOpenDashboard && (
+                <div className="pt-2 border-t border-cocoa/10">
+                  <button
+                    type="button"
+                    onClick={onOpenDashboard}
+                    className="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-cocoa text-xs font-black flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <span>Full Dashboard ({savedPets.length})</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-sunset" />
+                  </button>
+                </div>
+              )}
             </div>
+
+            {/* Interactive Shelter-Speak Decoder Carousel (Underneath Saved Pack) */}
+            <div className="bg-white/95 rounded-[24px] p-4 border border-cocoa/15 text-cocoa shadow-xl space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-lg bg-mango text-cocoa flex items-center justify-center shadow-xs">
+                    <HelpCircle className="w-3.5 h-3.5 text-sunset" />
+                  </div>
+                  <h3 className="font-extrabold text-xs text-sunset uppercase tracking-wider">
+                    Decoder: &ldquo;{currentTip.term}&rdquo;
+                  </h3>
+                </div>
+                <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-lilac/50 text-cocoa border border-lilac">
+                  {currentTip.tag}
+                </span>
+              </div>
+
+              <p className="text-xs text-cocoa-muted leading-relaxed font-medium pt-0.5">
+                {currentTip.meaning}
+              </p>
+
+              <div className="flex items-center justify-between pt-1.5 border-t border-slate-100">
+                <span className="text-xs font-bold text-cocoa-muted">
+                  Tip {tipIndex + 1} of {SHELTER_SPEAK_TIPS.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTipIndex((prev) => (prev + 1) % SHELTER_SPEAK_TIPS.length)}
+                  className="text-xs font-extrabold text-sunset hover:text-sunset-dark flex items-center gap-1 transition-colors"
+                >
+                  <span>Next Tip</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
         )}
 
       </main>

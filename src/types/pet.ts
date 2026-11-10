@@ -26,6 +26,8 @@ export interface HealthVitals {
   specialNeeds?: string;
 }
 
+export type PetStatus = 'available' | 'adopted' | 'removed_from_shelter';
+
 export interface Pet {
   id: string;
   name: string;
@@ -52,4 +54,7 @@ export interface Pet {
   bio?: string;
   fosterQuote?: string;
   health?: HealthVitals;
+  status?: PetStatus;
+  archivedReason?: string;
+  archivedDate?: string;
 }

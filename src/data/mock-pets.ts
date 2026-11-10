@@ -253,3 +253,107 @@ export const MOCK_PETS: Pet[] = [
     }
   }
 ];
+
+export const MOCK_ARCHIVED_PETS: Pet[] = [
+  {
+    id: "archived-1",
+    name: "Rusty",
+    species: "dog",
+    breed: "Australian Shepherd Mix",
+    age: "3 yrs",
+    gender: "Male",
+    size: "Medium",
+    weightLbs: 45,
+    color: "Red Merle",
+    distanceMiles: 5.1,
+    status: "adopted",
+    archivedReason: "Adopted by another family on Nov 5",
+    archivedDate: "Nov 5, 2026",
+    photos: [
+      "https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&fit=crop&w=800&q=80"
+    ],
+    vibeTag: "Frisbee Prodigy 🥏",
+    matchScore: 94,
+    prompts: [
+      {
+        question: "My favorite thing in the world...",
+        answer: "Catching a soft flyer at full sprint and trotting it back proudly."
+      }
+    ],
+    compatibility: {
+      goodWithCats: false,
+      goodWithDogs: true,
+      goodWithKids: true,
+      apartmentFriendly: false,
+      energyLevel: "High"
+    },
+    decodedNotes: [
+      { badgeText: "✓ Trail Running Buddy", type: "green_flag" },
+      { badgeText: "⚡ Needs active yard", type: "good_to_know" }
+    ],
+    bio: "Rusty is an energetic Aussie mix who loves outdoor adventures and puzzle feeders. He found his forever active running home!",
+    fosterQuote: "Rusty was adopted by a wonderful marathon runner and their family in Redmond!",
+    health: {
+      spayedNeutered: true,
+      vaccinated: true,
+      microchipped: true
+    },
+    shelter: {
+      name: "Northwest Dog Project",
+      city: "Eugene",
+      state: "OR",
+      applicationUrl: "https://www.northwestdogproject.org"
+    }
+  },
+  {
+    id: "archived-2",
+    name: "Bella",
+    species: "cat",
+    breed: "Domestic Short Hair",
+    age: "4 yrs",
+    gender: "Female",
+    size: "Small",
+    weightLbs: 9,
+    color: "Tortoiseshell",
+    distanceMiles: 4.8,
+    status: "removed_from_shelter",
+    archivedReason: "Listing removed by rescue (foster-to-adopt finalized)",
+    archivedDate: "Nov 7, 2026",
+    photos: [
+      "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80"
+    ],
+    vibeTag: "Sunbeam Empress ☀️",
+    matchScore: 88,
+    prompts: [
+      {
+        question: "I won't stop until...",
+        answer: "I have found the single warmest square of carpet in your living room."
+      }
+    ],
+    compatibility: {
+      goodWithCats: true,
+      goodWithDogs: false,
+      goodWithKids: true,
+      apartmentFriendly: true,
+      energyLevel: "Low"
+    },
+    decodedNotes: [
+      { badgeText: "✓ Apartment Friendly", type: "green_flag" },
+      { badgeText: "✓ Quiet & Gentle", type: "green_flag" }
+    ],
+    bio: "Bella is a peaceful tortoiseshell cat who loves quiet afternoons in window sills.",
+    fosterQuote: "Bella's foster family decided they couldn't let her go and officially adopted her!",
+    health: {
+      spayedNeutered: true,
+      vaccinated: true,
+      microchipped: true
+    },
+    shelter: {
+      name: "SAFe Rescue",
+      city: "Shoreline",
+      state: "WA",
+      applicationUrl: "https://www.safe-rescue.org"
+    }
+  }
+];

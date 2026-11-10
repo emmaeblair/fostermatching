@@ -230,6 +230,7 @@ export function MobileFlow({
             onNext={onNext}
             currentNumber={currentNumber}
             totalNumber={totalNumber}
+            isAuthenticated={isAuthenticated}
           />
         ) : (
           <div className="bg-white rounded-[32px] p-6 text-center shadow-xl border border-cocoa/15 space-y-4 my-auto text-cocoa">

@@ -18,6 +18,7 @@ interface PetCardProps {
   onNext?: () => void;
   currentNumber?: number;
   totalNumber?: number;
+  isAuthenticated?: boolean;
 }
 
 export function PetCard({
@@ -34,6 +35,7 @@ export function PetCard({
   onNext,
   currentNumber,
   totalNumber,
+  isAuthenticated = true,
 }: PetCardProps) {
   const [photoIndex, setPhotoIndex] = useState(0);
 
@@ -220,16 +222,18 @@ export function PetCard({
           <ChevronLeft className="w-5 h-5" />
         </button>
 
-        {/* Not My Fit (Pass / Reject decision) */}
-        <button
-          type="button"
-          onClick={onPass}
-          className="flex-1 py-3 px-3 sm:px-4 rounded-full bg-white hover:bg-slate-50 text-xs font-black text-cocoa border border-slate-200 shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5"
-          title="Pass on companion (not a fit for my home)"
-        >
-          <X className="w-4 h-4 text-cocoa-muted shrink-0" />
-          <span className="whitespace-nowrap">Not My Fit</span>
-        </button>
+        {/* Not My Fit (Pass / Reject decision - only shown for logged in users) */}
+        {isAuthenticated && (
+          <button
+            type="button"
+            onClick={onPass}
+            className="flex-1 py-3 px-3 sm:px-4 rounded-full bg-white hover:bg-slate-50 text-xs font-black text-cocoa border border-slate-200 shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5"
+            title="Pass on companion (not a fit for my home)"
+          >
+            <X className="w-4 h-4 text-cocoa-muted shrink-0" />
+            <span className="whitespace-nowrap">Not My Fit</span>
+          </button>
+        )}
 
         {/* Save & Match (Save / Shortlist decision) */}
         <button

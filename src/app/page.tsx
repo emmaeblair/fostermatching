@@ -69,10 +69,13 @@ export default function MatchingPage() {
         <UserDashboard
           user={auth.user}
           savedPets={deck.savedPets}
+          archivedPets={deck.archivedPets}
           appliedPetIds={deck.appliedPetIds}
           isApplied={deck.isApplied}
           onViewProfile={deck.openProfile}
           onRemoveFromPack={deck.toggleSavePet}
+          onArchivePet={deck.archivePet}
+          onRestoreArchivedPet={deck.restoreArchivedPet}
           onOutboundApply={deck.recordOutboundApplyClick}
           onReturnToMatching={() => setView("matching")}
           onSignOut={() => {
