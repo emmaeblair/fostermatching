@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Pet } from "@/types/pet";
-import { ChevronLeft, ChevronRight, Heart, X, MapPin, Sparkles, CheckCircle2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, X, MapPin, Sparkles, CheckCircle2, RotateCcw } from "lucide-react";
 
 interface PetCardProps {
   pet: Pet;
@@ -10,9 +10,23 @@ interface PetCardProps {
   onPass: () => void;
   onSave: () => void;
   onViewProfile?: () => void;
+  canUndo?: boolean;
+  onUndo?: () => void;
+  currentNumber?: number;
+  totalNumber?: number;
 }
 
-export function PetCard({ pet, isApplied, onPass, onSave, onViewProfile }: PetCardProps) {
+export function PetCard({
+  pet,
+  isApplied,
+  onPass,
+  onSave,
+  onViewProfile,
+  canUndo,
+  onUndo,
+  currentNumber,
+  totalNumber,
+}: PetCardProps) {
   const [photoIndex, setPhotoIndex] = useState(0);
 
   // Reset to first photo whenever a new pet card loads
@@ -73,6 +87,15 @@ export function PetCard({ pet, isApplied, onPass, onSave, onViewProfile }: PetCa
               />
             ))}
           </div>
+
+          {/* Batch Progress Counter */}
+          {currentNumber && totalNumber && (
+            <div className="absolute top-6 left-3.5 z-10 pointer-events-none">
+              <span className="text-xs font-black px-2.5 py-1 rounded-full bg-black/45 text-white backdrop-blur-md shadow-xs border border-white/20">
+                {currentNumber} of {totalNumber}
+              </span>
+            </div>
+          )}
 
           {/* Top Floating Applied Badge */}
           {isApplied && (
@@ -167,12 +190,29 @@ export function PetCard({ pet, isApplied, onPass, onSave, onViewProfile }: PetCa
         </div>
       </div>
 
-      {/* Action Controls: Clean White Pass + Tangerine Spark CTA */}
-      <div className="flex items-center gap-3 pt-0.5">
+      {/* Action Controls: Undo + Clean White Pass + Tangerine Spark CTA */}
+      <div className="flex items-center gap-2 pt-0.5">
+        {onUndo && (
+          <button
+            type="button"
+            onClick={onUndo}
+            disabled={!canUndo}
+            className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all shrink-0 ${
+              canUndo
+                ? "bg-white hover:bg-slate-100 text-cocoa border-slate-200 shadow-md active:scale-95 cursor-pointer"
+                : "bg-white/40 text-cocoa-muted/30 border-slate-200/40 cursor-not-allowed"
+            }`}
+            title={canUndo ? "Go back to previous companion (Undo)" : "No previous companion to undo"}
+            aria-label="Undo last action"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onPass}
-          className="flex-1 py-3.5 px-4 rounded-full bg-white hover:bg-slate-50 text-xs font-extrabold text-cocoa border border-cocoa/20 shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
+          className="flex-1 py-3.5 px-4 rounded-full bg-white hover:bg-slate-50 text-xs font-black text-cocoa border border-slate-200 shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5"
         >
           <X className="w-4 h-4 text-cocoa-muted" />
           <span>Not My Fit</span>
@@ -181,7 +221,7 @@ export function PetCard({ pet, isApplied, onPass, onSave, onViewProfile }: PetCa
         <button
           type="button"
           onClick={onSave}
-          className="flex-1 py-3.5 px-5 rounded-full bg-candy hover:bg-candy-dark text-xs font-extrabold text-white shadow-xl shadow-candy/25 transition-all active:scale-95 flex items-center justify-center gap-2 group"
+          className="flex-1 py-3.5 px-5 rounded-full bg-sunset hover:bg-sunset-dark text-xs font-black text-white shadow-xl shadow-sunset/25 transition-all active:scale-95 flex items-center justify-center gap-1.5 group"
         >
           <Heart className="w-4 h-4 text-white fill-white group-hover:scale-115 transition-transform" />
           <span>Save & Match</span>

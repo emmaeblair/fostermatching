@@ -29,6 +29,10 @@ interface MobileFlowProps {
   userLocation?: UserLocation | null;
   onChangeLocation?: () => void;
   onUpdateLocation?: (loc: UserLocation) => void;
+  canUndo?: boolean;
+  onUndo?: () => void;
+  currentNumber?: number;
+  totalNumber?: number;
 }
 
 export function MobileFlow({
@@ -51,6 +55,10 @@ export function MobileFlow({
   userLocation,
   onChangeLocation,
   onUpdateLocation,
+  canUndo,
+  onUndo,
+  currentNumber,
+  totalNumber,
 }: MobileFlowProps) {
   const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
   return (
@@ -159,6 +167,10 @@ export function MobileFlow({
             onPass={onPass}
             onSave={onSave}
             onViewProfile={() => onViewProfile(activePet)}
+            canUndo={canUndo}
+            onUndo={onUndo}
+            currentNumber={currentNumber}
+            totalNumber={totalNumber}
           />
         ) : (
           <div className="bg-white rounded-[32px] p-6 text-center shadow-xl border border-cocoa/15 space-y-4 my-auto text-cocoa">

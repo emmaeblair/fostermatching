@@ -202,6 +202,18 @@ export function usePetDeck() {
     setCurrentIndex((prev) => prev + 1);
   }, [activePet, savedPets, showToast]);
 
+  const canUndo = currentIndex > 0;
+
+  const handleUndo = useCallback(() => {
+    if (currentIndex <= 0) return;
+    const prevIndex = currentIndex - 1;
+    const restoredPet = filteredPets[prevIndex];
+    setCurrentIndex(prevIndex);
+    if (restoredPet) {
+      showToast(`Returned to ${restoredPet.name} ↺`);
+    }
+  }, [currentIndex, filteredPets, showToast]);
+
   const toggleSavePet = useCallback((pet: Pet) => {
     setSavedPets((prev) => {
       const exists = prev.some((p) => p.id === pet.id);
@@ -399,6 +411,9 @@ export function usePetDeck() {
     closeProfile,
     handlePass,
     handleSave,
+    canUndo,
+    handleUndo,
+    currentNumber: currentIndex + 1,
     handleRestart,
     recordOutboundApplyClick,
     confirmApplicationSubmitted,

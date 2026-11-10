@@ -79,6 +79,9 @@ interface DesktopFlowProps {
   ) => void;
   onResetAttributeFilters?: () => void;
   hasActiveAttributeFilters?: boolean;
+  canUndo?: boolean;
+  onUndo?: () => void;
+  currentNumber?: number;
 }
 
 export function DesktopFlow({
@@ -111,6 +114,9 @@ export function DesktopFlow({
   onSetAttributeFilter,
   onResetAttributeFilters,
   hasActiveAttributeFilters,
+  canUndo,
+  onUndo,
+  currentNumber,
 }: DesktopFlowProps) {
   const [tipIndex, setTipIndex] = useState(0);
   const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
@@ -251,6 +257,10 @@ export function DesktopFlow({
                 onPass={onPass}
                 onSave={onSave}
                 onViewProfile={() => onViewProfile(activePet)}
+                canUndo={canUndo}
+                onUndo={onUndo}
+                currentNumber={currentNumber}
+                totalNumber={totalCount}
               />
 
               {/* Keyboard Navigation Tip */}

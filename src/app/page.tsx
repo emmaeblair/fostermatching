@@ -123,6 +123,9 @@ export default function MatchingPage() {
               onSetAttributeFilter={deck.setAttributeFilter}
               onResetAttributeFilters={deck.resetAttributeFilters}
               hasActiveAttributeFilters={deck.hasActiveAttributeFilters}
+              canUndo={deck.canUndo}
+              onUndo={deck.handleUndo}
+              currentNumber={deck.currentNumber}
             />
           </div>
 
@@ -146,6 +149,10 @@ export default function MatchingPage() {
               onOpenDashboard={() => setView("dashboard")}
               userLocation={deck.userLocation}
               onUpdateLocation={deck.setUserLocation}
+              canUndo={deck.canUndo}
+              onUndo={deck.handleUndo}
+              currentNumber={deck.currentNumber}
+              totalNumber={deck.totalCount}
             />
           </div>
         </>
