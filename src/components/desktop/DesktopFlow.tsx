@@ -81,6 +81,10 @@ interface DesktopFlowProps {
   hasActiveAttributeFilters?: boolean;
   canUndo?: boolean;
   onUndo?: () => void;
+  canPrev?: boolean;
+  onPrev?: () => void;
+  canNext?: boolean;
+  onNext?: () => void;
   currentNumber?: number;
 }
 
@@ -116,6 +120,10 @@ export function DesktopFlow({
   hasActiveAttributeFilters,
   canUndo,
   onUndo,
+  canPrev,
+  onPrev,
+  canNext,
+  onNext,
   currentNumber,
 }: DesktopFlowProps) {
   const [tipIndex, setTipIndex] = useState(0);
@@ -244,13 +252,122 @@ export function DesktopFlow({
         )}
       </div>
 
-      {/* Main Desktop Grid */}
+      {/* Main Desktop Grid: Rebalanced Hero-First Hierarchy */}
       <main className={`grid grid-cols-12 ${isAuthenticated ? "gap-6" : "gap-8"} items-start my-auto py-2`}>
         
-        {/* Left Column: The Card Deck & Keyboard Hints */}
-        <div className={`${isAuthenticated ? "col-span-12 lg:col-span-4" : "col-span-5"} flex flex-col items-center`}>
+        {/* Left Column (When Authenticated): Filters & Educational Tips */}
+        {isAuthenticated && (
+          <div className="col-span-12 lg:col-span-3 space-y-4">
+            {/* Pet Attribute Filter: Baseline filters for breed, size ranges, male/female, age, color, good with dogs/cats/kids */}
+            {attributeFilters && onSetAttributeFilter && onResetAttributeFilters && (
+              <PetAttributeFilter
+                attributeFilters={attributeFilters}
+                onSetFilter={onSetAttributeFilter}
+                onResetFilters={onResetAttributeFilters}
+                hasActiveFilters={!!hasActiveAttributeFilters}
+              />
+            )}
+
+            {/* Lifestyle Compatibility Filters */}
+            <div className="bg-white/95 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Filter className="w-4 h-4 text-cocoa" />
+                  <h2 className="font-extrabold text-sm tracking-tight">
+                    Lifestyle Compatibility
+                  </h2>
+                </div>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={onResetFilters}
+                    className="text-xs font-extrabold text-sunset hover:underline"
+                  >
+                    Reset All
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => onToggleLifestyleFilter("apartmentOnly")}
+                  className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+                    lifestyleFilters.apartmentOnly
+                      ? "bg-sunset text-white border-sunset shadow-sm"
+                      : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
+                  }`}
+                >
+                  <span>🏢 Apartment Friendly</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleLifestyleFilter("catFriendlyOnly")}
+                  className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+                    lifestyleFilters.catFriendlyOnly
+                      ? "bg-sunset text-white border-sunset shadow-sm"
+                      : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
+                  }`}
+                >
+                  <span>🐱 Safe with Cats</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleLifestyleFilter("dogFriendlyOnly")}
+                  className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
+                    lifestyleFilters.dogFriendlyOnly
+                      ? "bg-sunset text-white border-sunset shadow-sm"
+                      : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
+                  }`}
+                >
+                  <span>🐶 Friendly with Dogs</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Interactive Shelter-Speak Decoder Carousel */}
+            <div className="bg-white/95 rounded-[28px] p-5 border border-cocoa/15 text-cocoa shadow-xl space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-mango flex items-center justify-center text-white shadow-xs">
+                    <HelpCircle className="w-3.5 h-3.5" />
+                  </div>
+                  <h3 className="font-extrabold text-xs text-sunset uppercase tracking-wider">
+                    Decoder: &ldquo;{currentTip.term}&rdquo;
+                  </h3>
+                </div>
+                <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-lilac/50 text-cocoa border border-lilac">
+                  {currentTip.tag}
+                </span>
+              </div>
+
+              <p className="text-xs text-cocoa-muted leading-relaxed font-medium pt-1">
+                {currentTip.meaning}
+              </p>
+
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-xs font-bold text-cocoa-muted">
+                  Tip {tipIndex + 1} of {SHELTER_SPEAK_TIPS.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTipIndex((prev) => (prev + 1) % SHELTER_SPEAK_TIPS.length)}
+                  className="text-xs font-extrabold text-sunset hover:text-sunset-dark flex items-center gap-1 transition-colors"
+                >
+                  <span>Next Tip</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Center / Hero Column: The Dominant Card Deck & Navigation */}
+        <div className={`${isAuthenticated ? "col-span-12 lg:col-span-6" : "col-span-12 lg:col-span-6"} flex flex-col items-center`}>
           {!isDeckEmpty && activePet ? (
-            <div className="w-full flex flex-col items-center gap-3">
+            <div className="w-full max-w-lg mx-auto flex flex-col items-center gap-3">
               <PetCard
                 pet={activePet}
                 isApplied={isApplied(activePet.id)}
@@ -259,6 +376,10 @@ export function DesktopFlow({
                 onViewProfile={() => onViewProfile(activePet)}
                 canUndo={canUndo}
                 onUndo={onUndo}
+                canPrev={canPrev}
+                onPrev={onPrev}
+                canNext={canNext}
+                onNext={onNext}
                 currentNumber={currentNumber}
                 totalNumber={totalCount}
               />
@@ -272,7 +393,7 @@ export function DesktopFlow({
               </div>
             </div>
           ) : (
-            <div className="w-full bg-white rounded-[32px] p-8 text-center shadow-xl border border-cocoa/15 space-y-4 my-auto text-cocoa">
+            <div className="w-full max-w-lg mx-auto bg-white rounded-[32px] p-8 text-center shadow-xl border border-cocoa/15 space-y-4 my-auto text-cocoa">
               <div className="w-16 h-16 rounded-full bg-mango text-white mx-auto flex items-center justify-center text-3xl shadow-sm">
                 🎉
               </div>
@@ -305,122 +426,13 @@ export function DesktopFlow({
           )}
         </div>
 
-        {/* Public Visitor View: Local Rescues Sidebar on Right */}
+        {/* Right Column: Public Visitor Local Rescues Sidebar OR Authenticated Saved Pack */}
         {!isAuthenticated ? (
-          <div className="col-span-7 space-y-5">
+          <div className="col-span-12 lg:col-span-6 space-y-5">
             <LocalRescuesSidebar onOpenSignIn={onOpenSignIn!} />
           </div>
         ) : (
-          <>
-            {/* Center Column: Filters & Educational Tips */}
-            <div className="col-span-12 lg:col-span-5 space-y-4">
-              {/* Pet Attribute Filter: Baseline filters for breed, size ranges, male/female, age, color, good with dogs/cats/kids */}
-              {attributeFilters && onSetAttributeFilter && onResetAttributeFilters && (
-                <PetAttributeFilter
-                  attributeFilters={attributeFilters}
-                  onSetFilter={onSetAttributeFilter}
-                  onResetFilters={onResetAttributeFilters}
-                  hasActiveFilters={!!hasActiveAttributeFilters}
-                />
-              )}
-
-              {/* Lifestyle Compatibility Filters */}
-              <div className="bg-white/95 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Filter className="w-4 h-4 text-cocoa" />
-                    <h2 className="font-extrabold text-sm tracking-tight">
-                      Lifestyle Compatibility Filters
-                    </h2>
-                  </div>
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      onClick={onResetFilters}
-                      className="text-xs font-extrabold text-sunset hover:underline"
-                    >
-                      Reset All
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-2 pt-0.5">
-                  <button
-                    type="button"
-                    onClick={() => onToggleLifestyleFilter("apartmentOnly")}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
-                      lifestyleFilters.apartmentOnly
-                        ? "bg-sunset text-white border-sunset shadow-sm"
-                        : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
-                    }`}
-                  >
-                    <span>🏢 Apartment Friendly</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onToggleLifestyleFilter("catFriendlyOnly")}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
-                      lifestyleFilters.catFriendlyOnly
-                        ? "bg-sunset text-white border-sunset shadow-sm"
-                        : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
-                    }`}
-                  >
-                    <span>🐱 Safe with Cats</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onToggleLifestyleFilter("dogFriendlyOnly")}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 border ${
-                      lifestyleFilters.dogFriendlyOnly
-                        ? "bg-sunset text-white border-sunset shadow-sm"
-                        : "bg-slate-100 text-cocoa border-slate-200 hover:bg-slate-200"
-                    }`}
-                  >
-                    <span>🐶 Friendly with Dogs</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Interactive Shelter-Speak Decoder Carousel */}
-              <div className="bg-white/95 rounded-[28px] p-5 border border-cocoa/15 text-cocoa shadow-xl space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-mango flex items-center justify-center text-white shadow-xs">
-                      <HelpCircle className="w-3.5 h-3.5" />
-                    </div>
-                    <h3 className="font-extrabold text-xs text-sunset uppercase tracking-wider">
-                      Shelter-Speak Decoder: &ldquo;{currentTip.term}&rdquo;
-                    </h3>
-                  </div>
-                  <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-lilac/50 text-cocoa border border-lilac">
-                    {currentTip.tag}
-                  </span>
-                </div>
-
-                <p className="text-xs text-cocoa-muted leading-relaxed font-medium pt-1">
-                  {currentTip.meaning}
-                </p>
-
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs font-bold text-cocoa-muted">
-                    Tip {tipIndex + 1} of {SHELTER_SPEAK_TIPS.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setTipIndex((prev) => (prev + 1) % SHELTER_SPEAK_TIPS.length)}
-                    className="text-xs font-extrabold text-sunset hover:text-sunset-dark flex items-center gap-1 transition-colors"
-                  >
-                    <span>Next Decoder Tip</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Dedicated Vertical Saved Pack Column */}
-            <div className="col-span-12 lg:col-span-3">
+          <div className="col-span-12 lg:col-span-3">
               <div className="bg-white/95 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa flex flex-col max-h-[calc(100vh-140px)] sticky top-6">
                 {/* Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-cocoa/10">
@@ -533,7 +545,6 @@ export function DesktopFlow({
                 )}
               </div>
             </div>
-          </>
         )}
 
       </main>

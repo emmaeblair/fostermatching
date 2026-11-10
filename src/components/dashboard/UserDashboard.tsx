@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Pet } from "@/types/pet";
 import { User } from "@/types/auth";
 import { 
@@ -13,7 +13,8 @@ import {
   CheckCircle2, 
   LogOut,
   Building2,
-  Clock
+  Clock,
+  RotateCcw
 } from "lucide-react";
 
 interface UserDashboardProps {
@@ -42,6 +43,33 @@ export function UserDashboard({
   onSignOut,
 }: UserDashboardProps) {
   const [filter, setFilter] = useState<StatusFilter>("all");
+  const [recentlyRemovedPet, setRecentlyRemovedPet] = useState<Pet | null>(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleRemovePet = (pet: Pet) => {
+    if (undoTimeoutRef.current) {
+      clearTimeout(undoTimeoutRef.current);
+    }
+    onRemoveFromPack(pet);
+    setRecentlyRemovedPet(pet);
+    setConfirmRemoveId(null);
+
+    // Auto-dismiss undo notification after 7 seconds
+    undoTimeoutRef.current = setTimeout(() => {
+      setRecentlyRemovedPet(null);
+    }, 7000);
+  };
+
+  const handleUndoRemoval = () => {
+    if (recentlyRemovedPet) {
+      if (undoTimeoutRef.current) {
+        clearTimeout(undoTimeoutRef.current);
+      }
+      onRemoveFromPack(recentlyRemovedPet); // adds it back
+      setRecentlyRemovedPet(null);
+    }
+  };
 
   const appliedCount = useMemo(() => {
     return savedPets.filter((p) => isApplied(p.id)).length;
@@ -285,16 +313,35 @@ export function UserDashboard({
                           Decoder
                         </button>
 
-                        {/* Remove from pack button */}
-                        <button
-                          type="button"
-                          onClick={() => onRemoveFromPack(pet)}
-                          className="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-cocoa-muted flex items-center justify-center transition-colors"
-                          title="Remove from saved pack"
-                          aria-label={`Remove ${pet.name} from pack`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {/* Remove from pack button with confirmation guardrail */}
+                        {confirmRemoveId === pet.id ? (
+                          <div className="flex items-center gap-1 bg-red-50 p-1 rounded-full border border-red-200 animate-fade-in shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePet(pet)}
+                              className="px-2.5 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-xs transition-all active:scale-95"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRemoveId(null)}
+                              className="px-2 py-1 rounded-full bg-white hover:bg-slate-100 text-cocoa text-xs font-bold"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmRemoveId(pet.id)}
+                            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-cocoa-muted flex items-center justify-center transition-colors shrink-0"
+                            title="Remove from saved pack"
+                            aria-label={`Remove ${pet.name} from pack`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -334,6 +381,25 @@ export function UserDashboard({
         )}
 
       </main>
+
+      {/* Floating Undo Removal Notification */}
+      {recentlyRemovedPet && (
+        <aside
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-cocoa text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-3.5 border border-white/20 animate-fade-in text-xs font-bold"
+        >
+          <span>Removed <strong>{recentlyRemovedPet.name}</strong> from your pack</span>
+          <button
+            type="button"
+            onClick={handleUndoRemoval}
+            className="px-3.5 py-1.5 rounded-full bg-sunset hover:bg-sunset-dark text-white font-black shadow-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Undo</span>
+          </button>
+        </aside>
+      )}
 
       {/* Footer */}
       <footer className="pt-6 border-t border-white/20 flex items-center justify-between text-xs font-bold text-white/80">

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Pet } from "@/types/pet";
-import { ChevronLeft, ChevronRight, Heart, X, MapPin, Sparkles, CheckCircle2, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, X, MapPin, Sparkles, CheckCircle2, RotateCcw, PawPrint } from "lucide-react";
 
 interface PetCardProps {
   pet: Pet;
@@ -12,6 +12,10 @@ interface PetCardProps {
   onViewProfile?: () => void;
   canUndo?: boolean;
   onUndo?: () => void;
+  canPrev?: boolean;
+  onPrev?: () => void;
+  canNext?: boolean;
+  onNext?: () => void;
   currentNumber?: number;
   totalNumber?: number;
 }
@@ -24,6 +28,10 @@ export function PetCard({
   onViewProfile,
   canUndo,
   onUndo,
+  canPrev,
+  onPrev,
+  canNext,
+  onNext,
   currentNumber,
   totalNumber,
 }: PetCardProps) {
@@ -62,7 +70,20 @@ export function PetCard({
   }, [nextPhoto, prevPhoto]);
 
   return (
-    <div className="w-full max-w-md mx-auto flex flex-col gap-3.5 select-none animate-fade-in">
+    <div className="w-full max-w-md mx-auto flex flex-col gap-2.5 select-none animate-fade-in">
+      {/* Companion Deck Counter: Placed above card so it is clearly distinct from photo dashes */}
+      {currentNumber && totalNumber && (
+        <div className="flex items-center justify-between px-2 text-xs font-black text-white">
+          <div className="flex items-center gap-1.5 bg-cocoa/30 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 shadow-xs">
+            <PawPrint className="w-3.5 h-3.5 text-mango fill-mango" />
+            <span>Companion {currentNumber} of {totalNumber}</span>
+          </div>
+          <span className="text-white/80 font-medium text-xs hidden sm:inline">
+            Browse freely with arrows
+          </span>
+        </div>
+      )}
+
       {/* Main Hero Card (Clean White Surface with Biscuit Warmth) */}
       <div 
         onClick={onViewProfile}
@@ -87,15 +108,6 @@ export function PetCard({
               />
             ))}
           </div>
-
-          {/* Batch Progress Counter */}
-          {currentNumber && totalNumber && (
-            <div className="absolute top-6 left-3.5 z-10 pointer-events-none">
-              <span className="text-xs font-black px-2.5 py-1 rounded-full bg-black/45 text-white backdrop-blur-md shadow-xs border border-white/20">
-                {currentNumber} of {totalNumber}
-              </span>
-            </div>
-          )}
 
           {/* Top Floating Applied Badge */}
           {isApplied && (
@@ -190,41 +202,60 @@ export function PetCard({
         </div>
       </div>
 
-      {/* Action Controls: Undo + Clean White Pass + Tangerine Spark CTA */}
+      {/* Action Controls: Neutral Prev [<] + Not My Fit [X] + Save & Match [♥] + Neutral Next [>] */}
       <div className="flex items-center gap-2 pt-0.5">
-        {onUndo && (
-          <button
-            type="button"
-            onClick={onUndo}
-            disabled={!canUndo}
-            className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all shrink-0 ${
-              canUndo
-                ? "bg-white hover:bg-slate-100 text-cocoa border-slate-200 shadow-md active:scale-95 cursor-pointer"
-                : "bg-white/40 text-cocoa-muted/30 border-slate-200/40 cursor-not-allowed"
-            }`}
-            title={canUndo ? "Go back to previous companion (Undo)" : "No previous companion to undo"}
-            aria-label="Undo last action"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-        )}
+        {/* Neutral Prev Button (Move back without deciding) */}
+        <button
+          type="button"
+          onClick={onPrev || onUndo}
+          disabled={!canPrev && !canUndo}
+          className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full border flex items-center justify-center transition-all shrink-0 ${
+            canPrev || canUndo
+              ? "bg-white hover:bg-slate-100 text-cocoa border-slate-200 shadow-md active:scale-95 cursor-pointer"
+              : "bg-white/40 text-cocoa-muted/30 border-slate-200/40 cursor-not-allowed"
+          }`}
+          title={canPrev || canUndo ? "Previous companion (browse back without deciding)" : "Start of deck"}
+          aria-label="Previous companion"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
 
+        {/* Not My Fit (Pass / Reject decision) */}
         <button
           type="button"
           onClick={onPass}
-          className="flex-1 py-3.5 px-4 rounded-full bg-white hover:bg-slate-50 text-xs font-black text-cocoa border border-slate-200 shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5"
+          className="flex-1 py-3 px-3 sm:px-4 rounded-full bg-white hover:bg-slate-50 text-xs font-black text-cocoa border border-slate-200 shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5"
+          title="Pass on companion (not a fit for my home)"
         >
-          <X className="w-4 h-4 text-cocoa-muted" />
-          <span>Not My Fit</span>
+          <X className="w-4 h-4 text-cocoa-muted shrink-0" />
+          <span className="whitespace-nowrap">Not My Fit</span>
         </button>
 
+        {/* Save & Match (Save / Shortlist decision) */}
         <button
           type="button"
           onClick={onSave}
-          className="flex-1 py-3.5 px-5 rounded-full bg-sunset hover:bg-sunset-dark text-xs font-black text-white shadow-xl shadow-sunset/25 transition-all active:scale-95 flex items-center justify-center gap-1.5 group"
+          className="flex-1 py-3 px-3 sm:px-5 rounded-full bg-sunset hover:bg-sunset-dark text-xs font-black text-white shadow-xl shadow-sunset/30 transition-all active:scale-95 flex items-center justify-center gap-1.5 group"
+          title="Save companion to your pack shortlist"
         >
-          <Heart className="w-4 h-4 text-white fill-white group-hover:scale-115 transition-transform" />
-          <span>Save & Match</span>
+          <Heart className="w-4 h-4 text-white fill-white group-hover:scale-115 transition-transform shrink-0" />
+          <span className="whitespace-nowrap">Save &amp; Match</span>
+        </button>
+
+        {/* Neutral Next Button (Move forward without deciding) */}
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={!canNext}
+          className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full border flex items-center justify-center transition-all shrink-0 ${
+            canNext
+              ? "bg-white hover:bg-slate-100 text-cocoa border-slate-200 shadow-md active:scale-95 cursor-pointer"
+              : "bg-white/40 text-cocoa-muted/30 border-slate-200/40 cursor-not-allowed"
+          }`}
+          title={canNext ? "Next companion (browse forward without deciding)" : "End of deck"}
+          aria-label="Next companion"
+        >
+          <ChevronRight className="w-5 h-5" />
         </button>
       </div>
     </div>

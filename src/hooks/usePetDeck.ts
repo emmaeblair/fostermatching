@@ -202,17 +202,31 @@ export function usePetDeck() {
     setCurrentIndex((prev) => prev + 1);
   }, [activePet, savedPets, showToast]);
 
-  const canUndo = currentIndex > 0;
+  const canPrev = currentIndex > 0;
+  const canNext = currentIndex < filteredPets.length - 1;
+  const canUndo = canPrev;
 
-  const handleUndo = useCallback(() => {
+  const handlePrev = useCallback(() => {
     if (currentIndex <= 0) return;
     const prevIndex = currentIndex - 1;
     const restoredPet = filteredPets[prevIndex];
     setCurrentIndex(prevIndex);
     if (restoredPet) {
-      showToast(`Returned to ${restoredPet.name} ↺`);
+      showToast(`Moved back to ${restoredPet.name} ↺`);
     }
   }, [currentIndex, filteredPets, showToast]);
+
+  const handleNext = useCallback(() => {
+    if (currentIndex >= filteredPets.length - 1) return;
+    const nextIndex = currentIndex + 1;
+    const nextPet = filteredPets[nextIndex];
+    setCurrentIndex(nextIndex);
+    if (nextPet) {
+      showToast(`Moved forward to ${nextPet.name} ➔`);
+    }
+  }, [currentIndex, filteredPets, showToast]);
+
+  const handleUndo = handlePrev;
 
   const toggleSavePet = useCallback((pet: Pet) => {
     setSavedPets((prev) => {
@@ -413,6 +427,10 @@ export function usePetDeck() {
     handleSave,
     canUndo,
     handleUndo,
+    canPrev,
+    handlePrev,
+    canNext,
+    handleNext,
     currentNumber: currentIndex + 1,
     handleRestart,
     recordOutboundApplyClick,

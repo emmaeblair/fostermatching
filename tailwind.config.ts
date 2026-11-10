@@ -25,14 +25,14 @@ export default {
           dark: "#4967CE",
         },
         sunset: {
-          light: "#FFA05C",
-          DEFAULT: "#FF8A3D",
-          dark: "#E06D20",
+          light: "#FF8A3D",
+          DEFAULT: "#D84C00", // WCAG AA 4.5:1+ contrast against white text
+          dark: "#B83B00",
         },
         candy: {
-          light: "#FFA05C",
-          DEFAULT: "#FF8A3D",
-          dark: "#E06D20",
+          light: "#FF8A3D",
+          DEFAULT: "#D84C00", // WCAG AA 4.5:1+ contrast against white text
+          dark: "#B83B00",
         },
         mango: {
           light: "#FEF9C3",

@@ -125,6 +125,10 @@ export default function MatchingPage() {
               hasActiveAttributeFilters={deck.hasActiveAttributeFilters}
               canUndo={deck.canUndo}
               onUndo={deck.handleUndo}
+              canPrev={deck.canPrev}
+              onPrev={deck.handlePrev}
+              canNext={deck.canNext}
+              onNext={deck.handleNext}
               currentNumber={deck.currentNumber}
             />
           </div>
@@ -149,8 +153,19 @@ export default function MatchingPage() {
               onOpenDashboard={() => setView("dashboard")}
               userLocation={deck.userLocation}
               onUpdateLocation={deck.setUserLocation}
+              lifestyleFilters={deck.lifestyleFilters}
+              onToggleLifestyleFilter={deck.toggleLifestyleFilter}
+              onResetFilters={deck.resetAllFilters}
+              attributeFilters={deck.attributeFilters}
+              onSetAttributeFilter={deck.setAttributeFilter}
+              onResetAttributeFilters={deck.resetAttributeFilters}
+              hasActiveAttributeFilters={deck.hasActiveAttributeFilters}
               canUndo={deck.canUndo}
               onUndo={deck.handleUndo}
+              canPrev={deck.canPrev}
+              onPrev={deck.handlePrev}
+              canNext={deck.canNext}
+              onNext={deck.handleNext}
               currentNumber={deck.currentNumber}
               totalNumber={deck.totalCount}
             />

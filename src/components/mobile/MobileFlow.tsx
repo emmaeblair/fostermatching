@@ -2,11 +2,12 @@
 
 import { Pet, Species } from "@/types/pet";
 import { User } from "@/types/auth";
-import { UserLocation } from "@/hooks/usePetDeck";
+import { LifestyleFilterState, UserLocation, PetAttributeFilters } from "@/hooks/usePetDeck";
 import { PetCard } from "@/components/PetCard";
 import { SessionTray } from "@/components/SessionTray";
 import { LocationDropdown } from "@/components/location/LocationDropdown";
-import { RotateCcw, LogIn, MapPin } from "lucide-react";
+import { PetAttributeFilter } from "@/components/filters/PetAttributeFilter";
+import { RotateCcw, LogIn, MapPin, SlidersHorizontal, X, Filter } from "lucide-react";
 import { useState } from "react";
 
 interface MobileFlowProps {
@@ -29,8 +30,22 @@ interface MobileFlowProps {
   userLocation?: UserLocation | null;
   onChangeLocation?: () => void;
   onUpdateLocation?: (loc: UserLocation) => void;
+  lifestyleFilters?: LifestyleFilterState;
+  onToggleLifestyleFilter?: (key: keyof LifestyleFilterState) => void;
+  onResetFilters?: () => void;
+  attributeFilters?: PetAttributeFilters;
+  onSetAttributeFilter?: <K extends keyof PetAttributeFilters>(
+    key: K,
+    value: PetAttributeFilters[K]
+  ) => void;
+  onResetAttributeFilters?: () => void;
+  hasActiveAttributeFilters?: boolean;
   canUndo?: boolean;
   onUndo?: () => void;
+  canPrev?: boolean;
+  onPrev?: () => void;
+  canNext?: boolean;
+  onNext?: () => void;
   currentNumber?: number;
   totalNumber?: number;
 }
@@ -55,12 +70,32 @@ export function MobileFlow({
   userLocation,
   onChangeLocation,
   onUpdateLocation,
+  lifestyleFilters,
+  onToggleLifestyleFilter,
+  onResetFilters,
+  attributeFilters,
+  onSetAttributeFilter,
+  onResetAttributeFilters,
+  hasActiveAttributeFilters,
   canUndo,
   onUndo,
+  canPrev,
+  onPrev,
+  canNext,
+  onNext,
   currentNumber,
   totalNumber,
 }: MobileFlowProps) {
   const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+
+  const activeLifestyleCount = [
+    lifestyleFilters?.apartmentOnly,
+    lifestyleFilters?.catFriendlyOnly,
+    lifestyleFilters?.dogFriendlyOnly,
+  ].filter(Boolean).length;
+
+  const activeFilterCount = activeLifestyleCount + (hasActiveAttributeFilters ? 1 : 0);
   return (
     <main className="min-h-screen px-4 py-4 flex flex-col justify-between max-w-sm mx-auto bg-biscuit selection:bg-candy selection:text-white">
       {/* Top Mobile Bar */}
@@ -125,18 +160,38 @@ export function MobileFlow({
         </div>
       </header>
 
-      {/* Mobile Location Bar */}
-      <div className="relative pb-1 px-1">
+      {/* Mobile Location & Filter Bar */}
+      <div className="relative pb-1 px-1 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setIsLocationDropdownOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-black backdrop-blur-sm border border-white/25 active:scale-95 transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-black backdrop-blur-sm border border-white/25 active:scale-95 transition-all truncate"
           title="Change search location"
           aria-expanded={isLocationDropdownOpen}
         >
           <MapPin className="w-3.5 h-3.5 text-buttercup shrink-0" />
-          <span>{userLocation ? `${userLocation.city}, ${userLocation.state} (${userLocation.radiusMiles}mi)` : "Seattle, WA • 25mi"}</span>
-          <span className="text-white/70 underline underline-offset-2 ml-0.5 font-bold">Edit</span>
+          <span className="truncate">{userLocation ? `${userLocation.city} (${userLocation.radiusMiles}mi)` : "Seattle (25mi)"}</span>
+          <span className="text-white/70 underline underline-offset-2 ml-0.5 font-bold shrink-0">Edit</span>
+        </button>
+
+        {/* Filter Drawer Trigger Button */}
+        <button
+          type="button"
+          onClick={() => setIsFilterDrawerOpen(true)}
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black shadow-xs border transition-all active:scale-95 shrink-0 ${
+            activeFilterCount > 0
+              ? "bg-mango text-cocoa border-mango/60 font-black shadow-sm"
+              : "bg-white/20 hover:bg-white/30 text-white border-white/25 backdrop-blur-sm"
+          }`}
+          title="Open filters & preferences drawer"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          <span>Filters</span>
+          {activeFilterCount > 0 && (
+            <span className="w-4 h-4 rounded-full bg-sunset text-white text-xs font-black flex items-center justify-center">
+              {activeFilterCount}
+            </span>
+          )}
         </button>
 
         {onUpdateLocation && (
@@ -169,6 +224,10 @@ export function MobileFlow({
             onViewProfile={() => onViewProfile(activePet)}
             canUndo={canUndo}
             onUndo={onUndo}
+            canPrev={canPrev}
+            onPrev={onPrev}
+            canNext={canNext}
+            onNext={onNext}
             currentNumber={currentNumber}
             totalNumber={totalNumber}
           />
@@ -203,6 +262,123 @@ export function MobileFlow({
           onSelectPet={onViewProfile}
         />
       </footer>
+
+      {/* Mobile Filter Drawer (Bottom Sheet) */}
+      {isFilterDrawerOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-xs animate-fade-in">
+          {/* Backdrop click to close */}
+          <div 
+            className="flex-1" 
+            onClick={() => setIsFilterDrawerOpen(false)} 
+            aria-hidden="true" 
+          />
+
+          {/* Sheet Panel */}
+          <div className="bg-white rounded-t-[32px] p-5 shadow-2xl max-h-[85vh] flex flex-col text-cocoa border-t border-slate-200 animate-slide-up">
+            {/* Sheet Handle */}
+            <div className="w-12 h-1.5 rounded-full bg-slate-300 mx-auto mb-3" />
+
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-sunset" />
+                <h3 className="font-extrabold text-base text-cocoa">
+                  Filters &amp; Preferences
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFilterDrawerOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-cocoa transition-colors"
+                aria-label="Close filters drawer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Scrollable Filters Body */}
+            <div className="overflow-y-auto py-4 space-y-4 flex-1">
+              {/* Pet Attribute Filter */}
+              {attributeFilters && onSetAttributeFilter && onResetAttributeFilters && (
+                <PetAttributeFilter
+                  attributeFilters={attributeFilters}
+                  onSetFilter={onSetAttributeFilter}
+                  onResetFilters={onResetAttributeFilters}
+                  hasActiveFilters={!!hasActiveAttributeFilters}
+                />
+              )}
+
+              {/* Lifestyle Compatibility Filters */}
+              {lifestyleFilters && onToggleLifestyleFilter && (
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-xs text-cocoa flex items-center gap-1.5">
+                      <Filter className="w-3.5 h-3.5 text-sunset" />
+                      Lifestyle Compatibility
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onToggleLifestyleFilter("apartmentOnly")}
+                      className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all border ${
+                        lifestyleFilters.apartmentOnly
+                          ? "bg-sunset text-white border-sunset shadow-xs"
+                          : "bg-white text-cocoa border-slate-200"
+                      }`}
+                    >
+                      🏢 Apartment Friendly
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleLifestyleFilter("catFriendlyOnly")}
+                      className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all border ${
+                        lifestyleFilters.catFriendlyOnly
+                          ? "bg-sunset text-white border-sunset shadow-xs"
+                          : "bg-white text-cocoa border-slate-200"
+                      }`}
+                    >
+                      🐱 Safe with Cats
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleLifestyleFilter("dogFriendlyOnly")}
+                      className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all border ${
+                        lifestyleFilters.dogFriendlyOnly
+                          ? "bg-sunset text-white border-sunset shadow-xs"
+                          : "bg-white text-cocoa border-slate-200"
+                      }`}
+                    >
+                      🐶 Friendly with Dogs
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Sheet Footer */}
+            <div className="pt-3 border-t border-slate-200 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onResetFilters?.();
+                  onResetAttributeFilters?.();
+                }}
+                className="py-3 px-4 rounded-full bg-slate-100 hover:bg-slate-200 text-cocoa text-xs font-black transition-all"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsFilterDrawerOpen(false)}
+                className="flex-1 py-3 px-5 rounded-full bg-sunset hover:bg-sunset-dark text-white text-xs font-black shadow-md transition-all active:scale-95 text-center"
+              >
+                Show {totalNumber !== undefined ? `${totalNumber} Companions` : "Results"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
