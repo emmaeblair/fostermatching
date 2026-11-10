@@ -414,6 +414,11 @@ export function usePetDeck() {
     showToast(`Restored ${pet.name} to your active pack! 🐾`);
   }, [showToast]);
 
+  const removeArchivedPet = useCallback((pet: Pet) => {
+    setArchivedPets((prev) => prev.filter((p) => p.id !== pet.id));
+    showToast(`Removed ${pet.name} from your archive.`);
+  }, [showToast]);
+
   const dismissApplicationConfirmation = useCallback(() => {
     awaitingReturnRef.current = null;
     setPendingApplyConfirmationPet(null);
@@ -442,6 +447,7 @@ export function usePetDeck() {
     archivedPets,
     archivePet,
     restoreArchivedPet,
+    removeArchivedPet,
     appliedPetIds,
     inspectingPet,
     toastMessage,

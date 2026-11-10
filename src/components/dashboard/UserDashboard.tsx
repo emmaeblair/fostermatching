@@ -26,8 +26,7 @@ interface UserDashboardProps {
   isApplied: (petId: string) => boolean;
   onViewProfile: (pet: Pet) => void;
   onRemoveFromPack: (pet: Pet) => void;
-  onArchivePet?: (pet: Pet, reason?: string) => void;
-  onRestoreArchivedPet?: (pet: Pet) => void;
+  onRemoveArchivedPet?: (pet: Pet) => void;
   onOutboundApply?: (pet: Pet) => void;
   onReturnToMatching: () => void;
   onSignOut: () => void;
@@ -43,8 +42,7 @@ export function UserDashboard({
   isApplied,
   onViewProfile,
   onRemoveFromPack,
-  onArchivePet,
-  onRestoreArchivedPet,
+  onRemoveArchivedPet,
   onOutboundApply,
   onReturnToMatching,
   onSignOut,
@@ -173,7 +171,7 @@ export function UserDashboard({
             </div>
             <div className="h-8 w-px bg-slate-200" />
             <div>
-              <span className="text-xs font-bold text-cocoa-muted block">Archived</span>
+              <span className="text-xs font-bold text-cocoa-muted block">No Longer Available</span>
               <span className="text-xl sm:text-2xl font-black text-slate-500">{archivedPets.length}</span>
             </div>
           </div>
@@ -221,12 +219,28 @@ export function UserDashboard({
                   ? "bg-cocoa text-white shadow-sm"
                   : "text-cocoa-muted hover:text-cocoa"
               }`}
+              title="Pets you previously saved that are no longer available on rescue sites"
             >
               Archive 📦 ({archivedPets.length})
             </button>
           </div>
 
         </div>
+
+        {/* Archive Context Banner (Explains that these are previously saved pets that became unavailable) */}
+        {filter === "archived" && (
+          <div className="bg-white/95 rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-start gap-3 animate-fade-in">
+            <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 text-slate-600">
+              <Archive className="w-4 h-4" />
+            </div>
+            <div className="space-y-0.5">
+              <h4 className="text-xs font-black text-cocoa">Previously Saved • No Longer Available</h4>
+              <p className="text-xs font-medium text-cocoa-muted leading-relaxed">
+                These are companions you previously saved to your pack that are no longer available for adoption because they were adopted by another family or removed from rescue listings.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Pets Cards Grid */}
         {displayedPets.length > 0 ? (
@@ -379,62 +393,46 @@ export function UserDashboard({
                           <span>View Profile</span>
                         </button>
 
-                        {/* Restore, Archive, or Remove Actions */}
+                        {/* Actions */}
                         {isArchived ? (
-                          onRestoreArchivedPet && (
+                          onRemoveArchivedPet && (
                             <button
                               type="button"
-                              onClick={() => onRestoreArchivedPet(pet)}
-                              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-periwinkle/20 hover:text-periwinkle text-cocoa-muted flex items-center justify-center transition-colors shrink-0"
-                              title="Restore companion to your active pack"
-                              aria-label={`Restore ${pet.name} to pack`}
+                              onClick={() => onRemoveArchivedPet(pet)}
+                              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-cocoa-muted flex items-center justify-center transition-colors shrink-0"
+                              title="Remove from archive"
+                              aria-label={`Remove ${pet.name} from archive`}
                             >
-                              <RotateCcw className="w-3.5 h-3.5" />
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )
+                        ) : confirmRemoveId === pet.id ? (
+                          <div className="flex items-center gap-1 bg-red-50 p-1 rounded-full border border-red-200 animate-fade-in shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePet(pet)}
+                              className="px-2.5 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-xs transition-all active:scale-95"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRemoveId(null)}
+                              className="px-2 py-1 rounded-full bg-white hover:bg-slate-100 text-cocoa text-xs font-bold"
+                            >
+                              Cancel
+                            </button>
+                          </div>
                         ) : (
-                          <>
-                            {onArchivePet && (
-                              <button
-                                type="button"
-                                onClick={() => onArchivePet(pet)}
-                                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-cocoa-muted hover:text-cocoa flex items-center justify-center transition-colors shrink-0"
-                                title="Move companion to archive"
-                                aria-label={`Archive ${pet.name}`}
-                              >
-                                <Archive className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-
-                            {confirmRemoveId === pet.id ? (
-                              <div className="flex items-center gap-1 bg-red-50 p-1 rounded-full border border-red-200 animate-fade-in shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemovePet(pet)}
-                                  className="px-2.5 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-xs transition-all active:scale-95"
-                                >
-                                  Confirm
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmRemoveId(null)}
-                                  className="px-2 py-1 rounded-full bg-white hover:bg-slate-100 text-cocoa text-xs font-bold"
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmRemoveId(pet.id)}
-                                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-cocoa-muted flex items-center justify-center transition-colors shrink-0"
-                                title="Remove from saved pack"
-                                aria-label={`Remove ${pet.name} from pack`}
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmRemoveId(pet.id)}
+                            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-cocoa-muted flex items-center justify-center transition-colors shrink-0"
+                            title="Remove from saved pack"
+                            aria-label={`Remove ${pet.name} from pack`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                         )}
                       </div>
                     </div>
@@ -452,7 +450,7 @@ export function UserDashboard({
             <div className="space-y-1">
               <h3 className="text-xl font-extrabold text-cocoa">
                 {filter === "archived"
-                  ? "Archive is empty"
+                  ? "No unavailable companions in your archive"
                   : filter === "applied" 
                   ? "No shelter applications submitted yet" 
                   : filter === "shortlisted"
@@ -461,7 +459,7 @@ export function UserDashboard({
               </h3>
               <p className="text-xs font-semibold text-cocoa-muted leading-relaxed">
                 {filter === "archived"
-                  ? "When a companion is adopted or removed from rescue listings, they will be preserved here so you never lose track of them."
+                  ? "When pets you previously saved get adopted or are removed from rescue websites, they'll appear here so you never lose track of them."
                   : filter === "applied"
                   ? "When you find a rescue companion you love, click 'Apply on Shelter Site' to track them here."
                   : "Return to the matching deck to browse local rescue dogs and cats and shortlist your favorites."}

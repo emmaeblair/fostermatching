@@ -74,8 +74,7 @@ export default function MatchingPage() {
           isApplied={deck.isApplied}
           onViewProfile={deck.openProfile}
           onRemoveFromPack={deck.toggleSavePet}
-          onArchivePet={deck.archivePet}
-          onRestoreArchivedPet={deck.restoreArchivedPet}
+          onRemoveArchivedPet={deck.removeArchivedPet}
           onOutboundApply={deck.recordOutboundApplyClick}
           onReturnToMatching={() => setView("matching")}
           onSignOut={() => {
