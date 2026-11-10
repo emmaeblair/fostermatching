@@ -288,7 +288,7 @@ export function PetProfileModal({
             )}
 
             <div className="flex flex-col sm:flex-row gap-2.5">
-              {/* Outbound Link Button (Opens shelter site without auto-marking) */}
+              {/* Outbound Link Button (Primary action on shelter site) */}
               <a
                 href={pet.shelter.applicationUrl}
                 target="_blank"
@@ -299,60 +299,63 @@ export function PetProfileModal({
                     onOutboundApply?.(pet);
                   }
                 }}
-                className="flex-1 py-3.5 px-5 rounded-full bg-candy text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-candy-dark transition-all shadow-md active:scale-95"
+                className="flex-1 py-3.5 px-5 rounded-full bg-sunset hover:bg-sunset-dark text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-sunset/30 active:scale-95 text-center"
               >
                 <span>Apply on Shelter Site</span>
-                <ExternalLink className="w-4 h-4" />
+                <ExternalLink className="w-4 h-4 shrink-0" />
               </a>
 
-              {/* Mark as Applied Toggle */}
-              <button
-                type="button"
-                onClick={onToggleApplied}
-                className={`py-3.5 px-4 rounded-full text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-sm ${
-                  isApplied
-                    ? "bg-candy/15 text-sunset border border-candy/40 hover:bg-candy/25"
-                    : "bg-white text-cocoa border border-cocoa/20 hover:bg-slate-50"
-                }`}
-              >
-                {isApplied ? (
-                  <>
-                    <Check className="w-4 h-4 text-sunset" />
-                    <span>Applied to Shelter</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="w-4 h-4 text-cocoa-muted" />
-                    <span>Mark as Applied</span>
-                  </>
-                )}
-              </button>
+              {/* Secondary Actions Row: Always horizontal and fills full row on mobile */}
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                {/* Mark as Applied Toggle */}
+                <button
+                  type="button"
+                  onClick={onToggleApplied}
+                  className={`flex-1 sm:flex-initial py-3.5 px-4 rounded-full text-xs font-black flex items-center justify-center gap-2 transition-all border shadow-xs ${
+                    isApplied
+                      ? "bg-candy/15 text-sunset border-candy/40 hover:bg-candy/25"
+                      : "bg-white text-cocoa border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  {isApplied ? (
+                    <>
+                      <Check className="w-4 h-4 text-sunset shrink-0" />
+                      <span className="whitespace-nowrap">Applied</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 text-cocoa-muted shrink-0" />
+                      <span className="whitespace-nowrap">Mark as Applied</span>
+                    </>
+                  )}
+                </button>
 
-              {/* Save & Match Toggle */}
-              <button
-                type="button"
-                onClick={onToggleSave}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all shrink-0 border ${
-                  isSaved
-                    ? "bg-candy/20 border-candy text-candy shadow-sm"
-                    : "bg-white border-cocoa/20 text-cocoa-muted hover:text-cocoa hover:bg-slate-50"
-                }`}
-                aria-label={isSaved ? "Saved to pack" : "Save to pack"}
-                title={isSaved ? "In your pack" : "Add to pack"}
-              >
-                <Heart className={`w-5 h-5 ${isSaved ? "fill-candy text-candy" : ""}`} />
-              </button>
+                {/* Save & Match Toggle */}
+                <button
+                  type="button"
+                  onClick={onToggleSave}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-all shrink-0 border shadow-xs active:scale-95 ${
+                    isSaved
+                      ? "bg-candy/20 border-candy text-candy"
+                      : "bg-white border-slate-200 text-cocoa-muted hover:text-cocoa hover:bg-slate-50"
+                  }`}
+                  aria-label={isSaved ? "Saved to pack" : "Save to pack"}
+                  title={isSaved ? "In your pack" : "Add to pack"}
+                >
+                  <Heart className={`w-5 h-5 ${isSaved ? "fill-candy text-candy" : ""}`} />
+                </button>
 
-              {/* Share Button */}
-              <button
-                type="button"
-                onClick={handleShare}
-                className="w-12 h-12 rounded-full bg-white border border-cocoa/20 text-cocoa hover:text-sunset flex items-center justify-center transition-all shrink-0 hover:bg-slate-50"
-                aria-label="Share pet profile"
-                title="Copy share link"
-              >
-                <Share2 className="w-5 h-5" />
-              </button>
+                {/* Share Button */}
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="w-12 h-12 rounded-full bg-white border border-slate-200 text-cocoa hover:text-sunset flex items-center justify-center transition-all shrink-0 hover:bg-slate-50 shadow-xs active:scale-95"
+                  aria-label="Share pet profile"
+                  title="Copy share link"
+                >
+                  <Share2 className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {copiedShare && (
