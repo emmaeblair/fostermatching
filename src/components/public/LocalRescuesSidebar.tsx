@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { LOCAL_RESCUES, RESCUE_ESSENTIALS } from "@/data/mock-rescues";
-import { ExternalLink, Building2, BookOpen, ChevronRight, Sparkles, Heart } from "lucide-react";
+import { ExternalLink, Building2, BookOpen, ChevronRight } from "lucide-react";
 
 interface LocalRescuesSidebarProps {
-  onOpenSignIn: () => void;
+  onOpenSignIn?: () => void;
 }
 
 export function LocalRescuesSidebar({ onOpenSignIn }: LocalRescuesSidebarProps) {
@@ -122,31 +122,6 @@ export function LocalRescuesSidebar({ onOpenSignIn }: LocalRescuesSidebarProps) 
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
-      </div>
-
-      {/* Panel 3: Sign In Callout Card */}
-      <div className="bg-white/95 rounded-[28px] p-5 shadow-xl border border-white/30 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-sunset text-white flex items-center justify-center shrink-0 shadow-md">
-            <Heart className="w-5 h-5 fill-white" />
-          </div>
-          <div>
-            <h3 className="font-extrabold text-xs sm:text-sm text-cocoa">
-              Want to save dogs to your pack?
-            </h3>
-            <p className="text-xs font-semibold text-cocoa-muted">
-              Create a free account or sign in to track applications and build your shortlist.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenSignIn}
-          className="px-4 py-2.5 rounded-full bg-sunset hover:bg-sunset-dark text-white text-xs font-extrabold shadow-md transition-all active:scale-95 shrink-0 flex items-center gap-1.5"
-        >
-          <Sparkles className="w-3.5 h-3.5 fill-white" />
-          <span>Sign In</span>
-        </button>
       </div>
 
     </div>
