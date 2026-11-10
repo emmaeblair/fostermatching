@@ -35,6 +35,7 @@ export interface Pet {
   gender: 'Male' | 'Female';
   size: 'Small' | 'Medium' | 'Large';
   weightLbs?: number;
+  color?: string;
   distanceMiles: number;
   photos: string[];
   vibeTag: string;

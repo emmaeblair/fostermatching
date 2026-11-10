@@ -10,6 +10,7 @@ export const MOCK_PETS: Pet[] = [
     gender: "Male",
     size: "Medium",
     weightLbs: 28,
+    color: "Tan & White",
     distanceMiles: 3.2,
     photos: [
       "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80",
@@ -64,6 +65,7 @@ export const MOCK_PETS: Pet[] = [
     gender: "Female",
     size: "Medium",
     weightLbs: 38,
+    color: "Tri-color",
     distanceMiles: 5.1,
     photos: [
       "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
@@ -112,6 +114,7 @@ export const MOCK_PETS: Pet[] = [
     gender: "Female",
     size: "Small",
     weightLbs: 9,
+    color: "White & Gray",
     distanceMiles: 2.8,
     photos: [
       "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80",
@@ -160,6 +163,7 @@ export const MOCK_PETS: Pet[] = [
     gender: "Male",
     size: "Large",
     weightLbs: 58,
+    color: "Golden",
     distanceMiles: 4.5,
     photos: [
       "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80",
@@ -208,6 +212,7 @@ export const MOCK_PETS: Pet[] = [
     gender: "Female",
     size: "Small",
     weightLbs: 7,
+    color: "Calico",
     distanceMiles: 1.9,
     photos: [
       "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=80",

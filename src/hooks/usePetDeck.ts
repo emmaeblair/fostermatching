@@ -17,6 +17,28 @@ export interface UserLocation {
   radiusMiles: number;
 }
 
+export interface PetAttributeFilters {
+  breed: string;
+  size: 'all' | 'Small' | 'Medium' | 'Large';
+  gender: 'all' | 'Male' | 'Female';
+  age: 'all' | 'puppy_kitten' | 'young' | 'adult' | 'senior';
+  color: string;
+  goodWithDogs: boolean;
+  goodWithCats: boolean;
+  goodWithKids: boolean;
+}
+
+export const INITIAL_ATTRIBUTE_FILTERS: PetAttributeFilters = {
+  breed: 'all',
+  size: 'all',
+  gender: 'all',
+  age: 'all',
+  color: 'all',
+  goodWithDogs: false,
+  goodWithCats: false,
+  goodWithKids: false,
+};
+
 export function usePetDeck() {
   const [selectedSpecies, setSelectedSpecies] = useState<Species | "all">("all");
   const [lifestyleFilters, setLifestyleFilters] = useState<LifestyleFilterState>({
@@ -24,6 +46,7 @@ export function usePetDeck() {
     catFriendlyOnly: false,
     dogFriendlyOnly: false,
   });
+  const [attributeFilters, setAttributeFilters] = useState<PetAttributeFilters>(INITIAL_ATTRIBUTE_FILTERS);
   const [userLocation, setUserLocationState] = useState<UserLocation | null>(null);
   const [isLocationLoaded, setIsLocationLoaded] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -90,7 +113,7 @@ export function usePetDeck() {
     };
   }, []);
 
-  // Filter available pets based on selected species, distance radius & lifestyle toggles
+  // Filter available pets based on selected species, distance radius, lifestyle toggles & pet attributes
   const filteredPets = MOCK_PETS.filter((pet) => {
     if (selectedSpecies !== "all" && pet.species !== selectedSpecies) {
       return false;
@@ -107,6 +130,53 @@ export function usePetDeck() {
     if (lifestyleFilters.dogFriendlyOnly && pet.compatibility.goodWithDogs !== true) {
       return false;
     }
+
+    // Baseline Pet Attribute Filters
+    if (attributeFilters.breed !== "all") {
+      if (!pet.breed.toLowerCase().includes(attributeFilters.breed.toLowerCase())) {
+        return false;
+      }
+    }
+    if (attributeFilters.size !== "all") {
+      if (pet.size !== attributeFilters.size) {
+        return false;
+      }
+    }
+    if (attributeFilters.gender !== "all") {
+      if (pet.gender !== attributeFilters.gender) {
+        return false;
+      }
+    }
+    if (attributeFilters.age !== "all") {
+      const parsedYears = parseInt(pet.age, 10);
+      if (attributeFilters.age === "puppy_kitten" && (isNaN(parsedYears) || parsedYears >= 1)) {
+        return false;
+      }
+      if (attributeFilters.age === "young" && (isNaN(parsedYears) || parsedYears < 1 || parsedYears > 3)) {
+        return false;
+      }
+      if (attributeFilters.age === "adult" && (isNaN(parsedYears) || parsedYears < 4 || parsedYears > 7)) {
+        return false;
+      }
+      if (attributeFilters.age === "senior" && (isNaN(parsedYears) || parsedYears < 8)) {
+        return false;
+      }
+    }
+    if (attributeFilters.color !== "all" && pet.color) {
+      if (!pet.color.toLowerCase().includes(attributeFilters.color.toLowerCase())) {
+        return false;
+      }
+    }
+    if (attributeFilters.goodWithDogs && pet.compatibility.goodWithDogs !== true) {
+      return false;
+    }
+    if (attributeFilters.goodWithCats && pet.compatibility.goodWithCats !== true) {
+      return false;
+    }
+    if (attributeFilters.goodWithKids && pet.compatibility.goodWithKids !== true) {
+      return false;
+    }
+
     return true;
   });
 
@@ -196,6 +266,32 @@ export function usePetDeck() {
     setCurrentIndex(0);
   }, []);
 
+  const setAttributeFilter = useCallback(
+    <K extends keyof PetAttributeFilters>(key: K, value: PetAttributeFilters[K]) => {
+      setAttributeFilters((prev) => ({
+        ...prev,
+        [key]: value,
+      }));
+      setCurrentIndex(0);
+    },
+    []
+  );
+
+  const resetAttributeFilters = useCallback(() => {
+    setAttributeFilters(INITIAL_ATTRIBUTE_FILTERS);
+    setCurrentIndex(0);
+  }, []);
+
+  const hasActiveAttributeFilters =
+    attributeFilters.breed !== "all" ||
+    attributeFilters.size !== "all" ||
+    attributeFilters.gender !== "all" ||
+    attributeFilters.age !== "all" ||
+    attributeFilters.color !== "all" ||
+    attributeFilters.goodWithDogs ||
+    attributeFilters.goodWithCats ||
+    attributeFilters.goodWithKids;
+
   const resetAllFilters = useCallback(() => {
     setSelectedSpecies("all");
     setLifestyleFilters({
@@ -203,6 +299,7 @@ export function usePetDeck() {
       catFriendlyOnly: false,
       dogFriendlyOnly: false,
     });
+    setAttributeFilters(INITIAL_ATTRIBUTE_FILTERS);
     setCurrentIndex(0);
   }, []);
 
@@ -280,6 +377,10 @@ export function usePetDeck() {
     },
     lifestyleFilters,
     toggleLifestyleFilter,
+    attributeFilters,
+    setAttributeFilter,
+    resetAttributeFilters,
+    hasActiveAttributeFilters,
     resetAllFilters,
     activePet,
     isDeckEmpty,

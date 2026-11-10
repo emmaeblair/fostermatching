@@ -17,7 +17,6 @@ export default function MatchingPage() {
   const auth = useAuth();
   const [activeTab, setActiveTab] = useState<"drop" | "deck">("deck");
   const [view, setView] = useState<"matching" | "dashboard">("matching");
-  const [isEditingLocation, setIsEditingLocation] = useState(false);
 
   // Intercept save action for unauthenticated visitors
   const handleSaveWithAuth = () => {
@@ -48,7 +47,6 @@ export default function MatchingPage() {
     if (location.species) {
       deck.setSelectedSpecies(location.species);
     }
-    setIsEditingLocation(false);
   };
 
   // If location isn't loaded yet from storage, render a gentle background
@@ -56,26 +54,11 @@ export default function MatchingPage() {
     return <div className="min-h-screen bg-biscuit" />;
   }
 
-  // Show Welcome & Location Screen on first arrival or when user clicks to change location
-  if (!deck.userLocation || isEditingLocation) {
+  // Show Welcome & Location Screen on first arrival when location hasn't been set yet
+  if (!deck.userLocation) {
     return (
       <WelcomeLocationScreen
         onStartMatching={handleStartMatching}
-        initialLocation={
-          deck.userLocation
-            ? {
-                city: deck.userLocation.city,
-                state: deck.userLocation.state,
-                zip: deck.userLocation.zip,
-                radiusMiles: deck.userLocation.radiusMiles,
-                species: deck.selectedSpecies,
-              }
-            : undefined
-        }
-        onSkip={() => {
-          deck.setUserLocation({ city: "Seattle", state: "WA", radiusMiles: 25 });
-          setIsEditingLocation(false);
-        }}
       />
     );
   }
@@ -135,7 +118,11 @@ export default function MatchingPage() {
               onOpenSignIn={() => auth.openAuthModal()}
               onOpenDashboard={() => setView("dashboard")}
               userLocation={deck.userLocation}
-              onChangeLocation={() => setIsEditingLocation(true)}
+              onUpdateLocation={deck.setUserLocation}
+              attributeFilters={deck.attributeFilters}
+              onSetAttributeFilter={deck.setAttributeFilter}
+              onResetAttributeFilters={deck.resetAttributeFilters}
+              hasActiveAttributeFilters={deck.hasActiveAttributeFilters}
             />
           </div>
 
@@ -158,7 +145,7 @@ export default function MatchingPage() {
               onOpenSignIn={() => auth.openAuthModal()}
               onOpenDashboard={() => setView("dashboard")}
               userLocation={deck.userLocation}
-              onChangeLocation={() => setIsEditingLocation(true)}
+              onUpdateLocation={deck.setUserLocation}
             />
           </div>
         </>

@@ -5,7 +5,9 @@ import { User } from "@/types/auth";
 import { UserLocation } from "@/hooks/usePetDeck";
 import { PetCard } from "@/components/PetCard";
 import { SessionTray } from "@/components/SessionTray";
+import { LocationDropdown } from "@/components/location/LocationDropdown";
 import { RotateCcw, LogIn, MapPin } from "lucide-react";
+import { useState } from "react";
 
 interface MobileFlowProps {
   activePet?: Pet;
@@ -26,6 +28,7 @@ interface MobileFlowProps {
   onOpenDashboard?: () => void;
   userLocation?: UserLocation | null;
   onChangeLocation?: () => void;
+  onUpdateLocation?: (loc: UserLocation) => void;
 }
 
 export function MobileFlow({
@@ -47,7 +50,9 @@ export function MobileFlow({
   onOpenDashboard,
   userLocation,
   onChangeLocation,
+  onUpdateLocation,
 }: MobileFlowProps) {
+  const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
   return (
     <main className="min-h-screen px-4 py-4 flex flex-col justify-between max-w-sm mx-auto bg-biscuit selection:bg-candy selection:text-white">
       {/* Top Mobile Bar */}
@@ -113,17 +118,27 @@ export function MobileFlow({
       </header>
 
       {/* Mobile Location Bar */}
-      <div className="flex items-center justify-between pb-1 px-1">
+      <div className="relative pb-1 px-1">
         <button
           type="button"
-          onClick={onChangeLocation}
+          onClick={() => setIsLocationDropdownOpen((prev) => !prev)}
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-black backdrop-blur-sm border border-white/25 active:scale-95 transition-all"
           title="Change search location"
+          aria-expanded={isLocationDropdownOpen}
         >
           <MapPin className="w-3.5 h-3.5 text-buttercup shrink-0" />
           <span>{userLocation ? `${userLocation.city}, ${userLocation.state} (${userLocation.radiusMiles}mi)` : "Seattle, WA • 25mi"}</span>
           <span className="text-white/70 underline underline-offset-2 ml-0.5 font-bold">Edit</span>
         </button>
+
+        {onUpdateLocation && (
+          <LocationDropdown
+            isOpen={isLocationDropdownOpen}
+            onClose={() => setIsLocationDropdownOpen(false)}
+            currentLocation={userLocation || null}
+            onSaveLocation={onUpdateLocation}
+          />
+        )}
       </div>
 
       {/* Toast */}

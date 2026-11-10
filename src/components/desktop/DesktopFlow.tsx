@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Pet, Species } from "@/types/pet";
 import { User } from "@/types/auth";
-import { LifestyleFilterState, UserLocation } from "@/hooks/usePetDeck";
+import { LifestyleFilterState, UserLocation, PetAttributeFilters } from "@/hooks/usePetDeck";
 import { PetCard } from "@/components/PetCard";
 import { LocalRescuesSidebar } from "@/components/public/LocalRescuesSidebar";
+import { LocationDropdown } from "@/components/location/LocationDropdown";
+import { PetAttributeFilter } from "@/components/filters/PetAttributeFilter";
 import { 
   Sparkles, 
   MapPin, 
@@ -15,6 +17,7 @@ import {
   HelpCircle, 
   Keyboard, 
   ChevronRight, 
+  ChevronDown,
   Filter,
   LogIn,
   ArrowRight
@@ -68,6 +71,14 @@ interface DesktopFlowProps {
   onOpenDashboard?: () => void;
   userLocation?: UserLocation | null;
   onChangeLocation?: () => void;
+  onUpdateLocation?: (loc: UserLocation) => void;
+  attributeFilters?: PetAttributeFilters;
+  onSetAttributeFilter?: <K extends keyof PetAttributeFilters>(
+    key: K,
+    value: PetAttributeFilters[K]
+  ) => void;
+  onResetAttributeFilters?: () => void;
+  hasActiveAttributeFilters?: boolean;
 }
 
 export function DesktopFlow({
@@ -95,8 +106,14 @@ export function DesktopFlow({
   onOpenDashboard,
   userLocation,
   onChangeLocation,
+  onUpdateLocation,
+  attributeFilters,
+  onSetAttributeFilter,
+  onResetAttributeFilters,
+  hasActiveAttributeFilters,
 }: DesktopFlowProps) {
   const [tipIndex, setTipIndex] = useState(0);
+  const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
 
   const appliedCount = savedPets.filter((p) => isApplied(p.id)).length;
   const currentTip = SHELTER_SPEAK_TIPS[tipIndex];
@@ -161,17 +178,30 @@ export function DesktopFlow({
 
         {/* Right Actions: Auth Status, Dashboard & Location Badge */}
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onChangeLocation}
-            className="flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-cocoa shadow-md border border-white/20 transition-all active:scale-95 group cursor-pointer"
-            title="Click to change your location or search radius"
-          >
-            <MapPin className="w-3.5 h-3.5 text-sunset group-hover:scale-110 transition-transform" />
-            <span>
-              {userLocation ? `${userLocation.city}, ${userLocation.state} • ${userLocation.radiusMiles} mi` : "Seattle, WA • 25 mi"}
-            </span>
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsLocationDropdownOpen((prev) => !prev)}
+              className="flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-cocoa shadow-md border border-white/20 transition-all active:scale-95 group cursor-pointer"
+              title="Click to adjust your search location or radius"
+              aria-expanded={isLocationDropdownOpen}
+            >
+              <MapPin className="w-3.5 h-3.5 text-sunset group-hover:scale-110 transition-transform" />
+              <span>
+                {userLocation ? `${userLocation.city}, ${userLocation.state} • ${userLocation.radiusMiles} mi` : "Seattle, WA • 25 mi"}
+              </span>
+              <ChevronDown className={`w-3.5 h-3.5 text-cocoa/60 group-hover:text-cocoa transition-transform ${isLocationDropdownOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {onUpdateLocation && (
+              <LocationDropdown
+                isOpen={isLocationDropdownOpen}
+                onClose={() => setIsLocationDropdownOpen(false)}
+                currentLocation={userLocation || null}
+                onSaveLocation={onUpdateLocation}
+              />
+            )}
+          </div>
 
           {isAuthenticated && user ? (
             <button
@@ -271,6 +301,16 @@ export function DesktopFlow({
             <LocalRescuesSidebar onOpenSignIn={onOpenSignIn!} />
           ) : (
             <>
+              {/* Pet Attribute Filter: Baseline filters for breed, size ranges, male/female, age, color, good with dogs/cats/kids */}
+              {attributeFilters && onSetAttributeFilter && onResetAttributeFilters && (
+                <PetAttributeFilter
+                  attributeFilters={attributeFilters}
+                  onSetFilter={onSetAttributeFilter}
+                  onResetFilters={onResetAttributeFilters}
+                  hasActiveFilters={!!hasActiveAttributeFilters}
+                />
+              )}
+
               {/* Panel 1: Interactive Lifestyle Filter Chips */}
               <div className="bg-white/90 rounded-[28px] p-5 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
             <div className="flex items-center justify-between">

@@ -15,7 +15,6 @@ export interface SelectedLocationState {
 interface WelcomeLocationScreenProps {
   onStartMatching: (location: SelectedLocationState) => void;
   initialLocation?: SelectedLocationState | null;
-  onSkip?: () => void;
 }
 
 const POPULAR_HUBS = [
@@ -36,7 +35,6 @@ const RADIUS_OPTIONS = [
 export function WelcomeLocationScreen({
   onStartMatching,
   initialLocation,
-  onSkip,
 }: WelcomeLocationScreenProps) {
   const [locationInput, setLocationInput] = useState(
     initialLocation?.zip || initialLocation?.city ? `${initialLocation.city}, ${initialLocation.state}` : "Seattle, WA"
@@ -241,7 +239,7 @@ export function WelcomeLocationScreen({
             </div>
 
             {/* Big Punchy Start Button */}
-            <div className="pt-2 space-y-2.5">
+            <div className="pt-2">
               <button
                 type="submit"
                 className="w-full py-4 px-6 rounded-full bg-sunset hover:bg-sunset-dark text-white text-base font-black shadow-xl shadow-sunset/35 transition-all active:scale-95 flex items-center justify-center gap-2.5 group"
@@ -249,16 +247,6 @@ export function WelcomeLocationScreen({
                 <span>Find My Best Friend</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
-
-              {onSkip && (
-                <button
-                  type="button"
-                  onClick={onSkip}
-                  className="w-full py-2 text-xs font-bold text-cocoa-muted hover:text-cocoa transition-colors text-center"
-                >
-                  Skip for now & browse Seattle area →
-                </button>
-              )}
             </div>
 
           </form>
