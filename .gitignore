@@ -26,3 +26,13 @@ next-env.d.ts
 # OS files
 .DS_Store
 *.pem
+
+# Agent and editor scaffolding
+.agent/
+.agents/
+.codex/
+.cursor/
+.gemini/
+.impeccable/live/
+.impeccable/config.local.json
+.impeccable/critique/
