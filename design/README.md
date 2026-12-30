@@ -4,6 +4,7 @@ This directory stores visual inspiration, UX patterns, and mockups for the rescu
 
 ## Directory Structure
 
+- [`style-decisions.md`](./style-decisions.md) — Living log of visual style, layout, UX, and copy decisions (with rejected alternatives & reasoning) that feeds the project's agent skill ([`.agents/skills/adoptionmatch-style/SKILL.md`](../.agents/skills/adoptionmatch-style/SKILL.md)).
 - [`inspiration/dopamine-color-block-guide.md`](./inspiration/dopamine-color-block-guide.md) — Joyful Color-Block (Dopamine UI) design guide inspired by your reference screenshots: color blocking, squircle geometry, and jet-black pill buttons.
 - [`inspiration/pop-art-style-guide.md`](./inspiration/pop-art-style-guide.md) — Pop Art UI style guide (archived exploration).
 - [`inspiration/playful-styling-directions.md`](./inspiration/playful-styling-directions.md) — 3 distinctive "non-generic" playful styling directions (Sticker Pop, Polaroid Scrapbook, Chunky Toybox) using the Nude/Lake/Salmon palette.

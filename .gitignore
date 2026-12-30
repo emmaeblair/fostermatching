@@ -27,12 +27,13 @@ next-env.d.ts
 .DS_Store
 *.pem
 
-# Agent and editor scaffolding
+# Agent and editor scaffolding (ignore third-party/vendored tooling, keep custom project skills)
 .agent/
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/adoptionmatch-style/
 .codex/
 .cursor/
 .gemini/
-.impeccable/live/
-.impeccable/config.local.json
-.impeccable/critique/
+.impeccable/
