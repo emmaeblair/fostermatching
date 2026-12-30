@@ -213,7 +213,7 @@ export function usePetDeck() {
   }, [activePet, savedPets, currentIndex, filteredPets.length, showToast]);
 
   const canPrev = currentIndex > 0;
-  const canNext = currentIndex < filteredPets.length - 1;
+  const canNext = currentIndex < filteredPets.length;
   const canUndo = canPrev;
 
   const handlePrev = useCallback(() => {
@@ -227,7 +227,7 @@ export function usePetDeck() {
   }, [currentIndex, filteredPets, showToast]);
 
   const handleNext = useCallback(() => {
-    if (currentIndex >= filteredPets.length - 1) return;
+    if (currentIndex >= filteredPets.length) return;
     const nextIndex = currentIndex + 1;
     const nextPet = filteredPets[nextIndex];
     setCurrentIndex(nextIndex);
@@ -358,10 +358,6 @@ export function usePetDeck() {
     setInspectingPet(null);
   }, [inspectingPet, activePet, appliedPetIds, savedPets]);
 
-  const handleRestart = useCallback(() => {
-    setCurrentIndex(0);
-  }, []);
-
   const recordOutboundApplyClick = useCallback((pet: Pet) => {
     // Record pending pet without marking applied or saved automatically
     awaitingReturnRef.current = pet.id;
@@ -469,7 +465,6 @@ export function usePetDeck() {
     canNext,
     handleNext,
     currentNumber: currentIndex + 1,
-    handleRestart,
     recordOutboundApplyClick,
     confirmApplicationSubmitted,
     dismissApplicationConfirmation,

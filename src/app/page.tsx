@@ -110,7 +110,6 @@ export default function MatchingPage() {
               currentIndex={deck.currentIndex}
               onPass={deck.handlePass}
               onSave={handleSaveWithAuth}
-              onRestart={deck.handleRestart}
               toastMessage={deck.toastMessage}
               onViewProfile={deck.openProfile}
               isApplied={deck.isApplied}
@@ -145,7 +144,6 @@ export default function MatchingPage() {
               onSelectSpecies={deck.setSelectedSpecies}
               onPass={deck.handlePass}
               onSave={handleSaveWithAuth}
-              onRestart={deck.handleRestart}
               toastMessage={deck.toastMessage}
               onViewProfile={deck.openProfile}
               isApplied={deck.isApplied}

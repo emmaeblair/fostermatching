@@ -7,7 +7,7 @@ import { PetCard } from "@/components/PetCard";
 import { SessionTray } from "@/components/SessionTray";
 import { LocationDropdown } from "@/components/location/LocationDropdown";
 import { PetAttributeFilter } from "@/components/filters/PetAttributeFilter";
-import { RotateCcw, LogIn, MapPin, SlidersHorizontal, X, Filter } from "lucide-react";
+import { LogIn, MapPin, SlidersHorizontal, X, Filter, Compass, ArrowRight } from "lucide-react";
 import { useState } from "react";
 
 interface MobileFlowProps {
@@ -18,7 +18,6 @@ interface MobileFlowProps {
   onSelectSpecies: (species: Species | "all") => void;
   onPass: () => void;
   onSave: () => void;
-  onRestart: () => void;
   toastMessage: string | null;
   onViewProfile: (pet: Pet) => void;
   isApplied: (petId: string) => boolean;
@@ -58,7 +57,6 @@ export function MobileFlow({
   onSelectSpecies,
   onPass,
   onSave,
-  onRestart,
   toastMessage,
   onViewProfile,
   isApplied,
@@ -96,6 +94,7 @@ export function MobileFlow({
   ].filter(Boolean).length;
 
   const activeFilterCount = activeLifestyleCount + (hasActiveAttributeFilters ? 1 : 0);
+  const hasAnyActiveFilters = selectedSpecies !== "all" || activeFilterCount > 0;
   return (
     <main className="min-h-screen px-4 py-4 flex flex-col justify-between max-w-sm mx-auto bg-biscuit selection:bg-candy selection:text-white">
       {/* Top Mobile Bar */}
@@ -233,24 +232,55 @@ export function MobileFlow({
             isAuthenticated={isAuthenticated}
           />
         ) : (
-          <div className="bg-white rounded-[32px] p-6 text-center shadow-xl border border-cocoa/15 space-y-4 my-auto text-cocoa">
-            <div className="w-14 h-14 rounded-full bg-mango text-white mx-auto flex items-center justify-center text-2xl shadow-sm">
-              🎉
+          <div className="bg-white rounded-[28px] p-6 text-center shadow-xl border border-cocoa/15 space-y-4 my-auto text-cocoa">
+            <div className="w-12 h-12 rounded-2xl bg-periwinkle-light text-periwinkle-dark mx-auto flex items-center justify-center border border-periwinkle/20">
+              <Compass className="w-6 h-6" />
             </div>
-            <div className="space-y-1">
-              <h2 className="text-xl font-extrabold tracking-tight">Deck Completed!</h2>
+            <div className="space-y-1.5">
+              <h2 className="text-lg font-extrabold tracking-tight text-cocoa">
+                {hasAnyActiveFilters && totalNumber === 0
+                  ? "No pets match these filters"
+                  : "No more pets to look through"}
+              </h2>
               <p className="text-xs text-cocoa-muted font-medium leading-relaxed">
-                You saved {savedPets.length} companions to your pack.
+                {hasAnyActiveFilters && totalNumber === 0
+                  ? `None of the available pets near ${userLocation ? `${userLocation.city} (${userLocation.radiusMiles} mi)` : "your area"} match your current filters. Try clearing a filter or widening your radius.`
+                  : `You've seen all available pets near ${userLocation ? `${userLocation.city} (${userLocation.radiusMiles} mi)` : "your area"} for now. Check back soon or widen your search radius.`}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onRestart}
-              className="py-2.5 px-4 rounded-full bg-candy text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-2 mx-auto hover:bg-candy-dark transition-all"
-            >
-              <RotateCcw className="w-4 h-4 text-white" />
-              <span>Review Deck Again</span>
-            </button>
+            <div className="flex flex-col gap-2 pt-1">
+              {hasAnyActiveFilters && onResetFilters && (
+                <button
+                  type="button"
+                  onClick={onResetFilters}
+                  className="w-full py-2.5 px-4 rounded-full bg-sunset hover:bg-sunset-dark text-white text-xs font-extrabold shadow-sm transition-all active:scale-95"
+                >
+                  Reset Filters
+                </button>
+              )}
+              {isAuthenticated && savedPets.length > 0 && onOpenDashboard && (
+                <button
+                  type="button"
+                  onClick={onOpenDashboard}
+                  className={`w-full py-2.5 px-4 rounded-full text-xs font-extrabold transition-all active:scale-95 inline-flex items-center justify-center gap-1.5 ${
+                    hasAnyActiveFilters
+                      ? "bg-slate-100 hover:bg-slate-200 text-cocoa border border-slate-200"
+                      : "bg-sunset hover:bg-sunset-dark text-white shadow-sm"
+                  }`}
+                >
+                  <span>View Saved Pack ({savedPets.length})</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsLocationDropdownOpen(true)}
+                className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-slate-50 text-cocoa text-xs font-extrabold border border-cocoa/20 transition-all active:scale-95 inline-flex items-center justify-center gap-1.5"
+              >
+                <MapPin className="w-3.5 h-3.5 text-sunset" />
+                <span>Adjust Search Radius</span>
+              </button>
+            </div>
           </div>
         )}
       </div>

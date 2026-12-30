@@ -13,14 +13,14 @@ import {
   MapPin, 
   Heart, 
   ExternalLink, 
-  RotateCcw, 
   HelpCircle, 
   Keyboard, 
   ChevronRight, 
   ChevronDown,
   Filter,
   LogIn,
-  ArrowRight
+  ArrowRight,
+  Compass
 } from "lucide-react";
 
 const SHELTER_SPEAK_TIPS = [
@@ -59,7 +59,6 @@ interface DesktopFlowProps {
   currentIndex: number;
   onPass: () => void;
   onSave: () => void;
-  onRestart: () => void;
   toastMessage: string | null;
   onViewProfile: (pet: Pet) => void;
   isApplied: (petId: string) => boolean;
@@ -101,7 +100,6 @@ export function DesktopFlow({
   currentIndex,
   onPass,
   onSave,
-  onRestart,
   toastMessage,
   onViewProfile,
   isApplied,
@@ -137,6 +135,8 @@ export function DesktopFlow({
     lifestyleFilters.apartmentOnly || 
     lifestyleFilters.catFriendlyOnly || 
     lifestyleFilters.dogFriendlyOnly;
+
+  const hasAnyActiveFilters = hasActiveFilters || !!hasActiveAttributeFilters;
 
   return (
     <div className="min-h-screen bg-biscuit px-6 sm:px-8 py-6 sm:py-7 flex flex-col justify-between max-w-7xl mx-auto selection:bg-candy selection:text-white">
@@ -368,34 +368,57 @@ export function DesktopFlow({
               </div>
             </div>
           ) : (
-            <div className="w-full max-w-lg mx-auto bg-white rounded-[32px] p-8 text-center shadow-xl border border-cocoa/15 space-y-4 my-auto text-cocoa">
-              <div className="w-16 h-16 rounded-full bg-mango text-white mx-auto flex items-center justify-center text-3xl shadow-sm">
-                🎉
+            <div className="w-full max-w-lg mx-auto bg-white rounded-[28px] p-8 text-center shadow-xl border border-cocoa/15 space-y-5 my-auto text-cocoa">
+              <div className="w-12 h-12 rounded-2xl bg-periwinkle-light text-periwinkle-dark mx-auto flex items-center justify-center border border-periwinkle/20">
+                <Compass className="w-6 h-6" />
               </div>
-              <div className="space-y-1.5">
-                <h2 className="text-2xl font-extrabold tracking-tight">Deck Completed!</h2>
-                <p className="text-xs font-semibold text-cocoa-muted leading-relaxed">
-                  You reviewed all available pets matching your filters. You have <strong>{savedPets.length} companions</strong> saved in your pack!
+              <div className="space-y-2 max-w-sm mx-auto">
+                <h2 className="text-xl font-extrabold tracking-tight text-cocoa">
+                  {hasAnyActiveFilters && totalCount === 0
+                    ? "No pets match these filters"
+                    : "No more pets to look through"}
+                </h2>
+                <p className="text-sm font-medium text-cocoa-muted leading-relaxed">
+                  {hasAnyActiveFilters && totalCount === 0
+                    ? `None of the available pets near ${userLocation ? `${userLocation.city} (${userLocation.radiusMiles} mi)` : "your area"} match your current filters. Try clearing a filter or widening your search radius.`
+                    : `You've seen all available pets near ${userLocation ? `${userLocation.city} (${userLocation.radiusMiles} mi)` : "your area"} for now. Check back soon as local rescues post new listings, or widen your search radius.`}
                 </p>
               </div>
-              <div className="flex justify-center gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={onRestart}
-                  className="py-3 px-5 rounded-full bg-candy text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-2 hover:bg-candy-dark transition-all"
-                >
-                  <RotateCcw className="w-4 h-4 text-white" />
-                  <span>Review Deck Again</span>
-                </button>
-                {hasActiveFilters && (
+              <div className="flex flex-wrap justify-center gap-2.5 pt-1">
+                {hasAnyActiveFilters && (
                   <button
                     type="button"
                     onClick={onResetFilters}
-                    className="py-3 px-4 rounded-full bg-biscuit/50 hover:bg-biscuit text-cocoa text-xs font-extrabold transition-all border border-cocoa/20"
+                    className="py-2.5 px-5 rounded-full bg-sunset hover:bg-sunset-dark text-white text-xs font-extrabold shadow-sm transition-all active:scale-95"
                   >
                     Reset Filters
                   </button>
                 )}
+                {isAuthenticated && savedPets.length > 0 && onOpenDashboard && (
+                  <button
+                    type="button"
+                    onClick={onOpenDashboard}
+                    className={`py-2.5 px-5 rounded-full text-xs font-extrabold transition-all active:scale-95 inline-flex items-center gap-1.5 ${
+                      hasAnyActiveFilters
+                        ? "bg-slate-100 hover:bg-slate-200 text-cocoa border border-slate-200"
+                        : "bg-sunset hover:bg-sunset-dark text-white shadow-sm"
+                    }`}
+                  >
+                    <span>View Saved Pack ({savedPets.length})</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    setIsLocationDropdownOpen(true);
+                  }}
+                  className="py-2.5 px-5 rounded-full bg-white hover:bg-slate-50 text-cocoa text-xs font-extrabold border border-cocoa/20 transition-all active:scale-95 inline-flex items-center gap-1.5"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-sunset" />
+                  <span>Adjust Search Radius</span>
+                </button>
               </div>
             </div>
           )}
