@@ -92,6 +92,7 @@ Track new portable lessons here as you discover them.
 | 2026-11-09 | Layout | Cap variable-height sidebar lists and size filter grids to their container width | Infinitely growing sidebars or squished multi-column filters | Desktop 3-column rebalance & filter redesign | Promoted to Skill |
 | 2026-11-09 | Navigation | Pair explicit decisions with neutral prev/next arrows, Undo, and clear counter proximity | Forcing accept/reject to browse; putting list count on top of photos | Deck navigation & `X / Y` counter placement | Promoted to Skill |
 | 2026-11-09 | State / UX | Exclude already-saved items from discovery queues; hide logged-in-only controls from guests; archive vanished upstream items | Duplicate cards, dead guest buttons, manual archiving of live items | Deck exclusion, guest card cleanup, Dashboard Archive | Promoted to Skill |
+| 2026-12-30 | Testing | Unit-test pure hooks/logic directly (zero DOM/CSS coupling); in Playwright E2E tests, query by accessible role/label or `data-testid` and assert user behavior, not visual styling | Fragile CSS/DOM-nesting selectors or styling assertions that break during UI overhauls | Vitest + Playwright setup & unified `MatchingView` (#29) | Promoted to Skill |
 | *YYYY-MM-DD* | *Category* | *Generic rule to reuse in any project...* | *Anti-pattern to avoid...* | *Where you learned it...* | *Exploring* |
 
 ---

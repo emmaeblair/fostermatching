@@ -49,6 +49,10 @@ Apply these across any screen or component:
 - **Lazy registration & honest handoffs**: Let visitors browse before signing in; prompt auth at the save moment and return them straight to that item. Never auto-mark external-site actions as complete on click — ask users to confirm when they return.
 - **Transparent AI & truthful copy**: Pair guided/AI filtering with editable manual controls, treat missing data neutrally, never promise data the upstream API doesn't guarantee, and use an **Archive** section strictly for previously saved items that became unavailable upstream.
 
+### 5. Overhaul-Proof Testing
+- **Unit-test logic directly (`Vitest`)**: Keep business logic, filtering, and state in hooks/pure modules and unit-test them with zero DOM or CSS dependency so full UI overhauls never break logic tests.
+- **Test behavior, not visuals, in E2E (`Playwright`)**: Query elements by accessible role/label (`getByRole`, `getByLabel`) or stable `data-testid` attributes — never by Tailwind/CSS classes, DOM nesting (`div > div > h2`), or pixel layout. Assert user outcomes (e.g., saving adds to pack and excludes from deck), not colors or spacing.
+
 ---
 
 ## Project-Specific Overrides (AdoptionMatch)

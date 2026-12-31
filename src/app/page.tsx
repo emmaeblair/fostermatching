@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { usePetDeck } from "@/hooks/usePetDeck";
 import { useAuth } from "@/hooks/useAuth";
-import { DesktopFlow } from "@/components/desktop/DesktopFlow";
-import { MobileFlow } from "@/components/mobile/MobileFlow";
+import { MatchingView } from "@/components/MatchingView";
 import { PetProfileModal } from "@/components/PetProfileModal";
 import { DailyPetDrop } from "@/components/DailyPetDrop";
 import { AuthModal } from "@/components/auth/AuthModal";
@@ -94,83 +93,40 @@ export default function MatchingPage() {
           onSelectSpecies={deck.setSelectedSpecies}
         />
       ) : (
-        <>
-          {/* Desktop Experience (Shows on lg: 1024px+ screens) */}
-          <div className="hidden lg:block">
-            <DesktopFlow
-              activePet={deck.activePet}
-              isDeckEmpty={deck.isDeckEmpty}
-              savedPets={deck.savedPets}
-              selectedSpecies={deck.selectedSpecies}
-              onSelectSpecies={deck.setSelectedSpecies}
-              lifestyleFilters={deck.lifestyleFilters}
-              onToggleLifestyleFilter={deck.toggleLifestyleFilter}
-              onResetFilters={deck.resetAllFilters}
-              totalCount={deck.totalCount}
-              currentIndex={deck.currentIndex}
-              onPass={deck.handlePass}
-              onSave={handleSaveWithAuth}
-              toastMessage={deck.toastMessage}
-              onViewProfile={deck.openProfile}
-              isApplied={deck.isApplied}
-              onOutboundApply={deck.recordOutboundApplyClick}
-              user={auth.user}
-              isAuthenticated={auth.isAuthenticated}
-              onOpenSignIn={() => auth.openAuthModal()}
-              onOpenDashboard={() => setView("dashboard")}
-              userLocation={deck.userLocation}
-              onUpdateLocation={deck.setUserLocation}
-              attributeFilters={deck.attributeFilters}
-              onSetAttributeFilter={deck.setAttributeFilter}
-              onResetAttributeFilters={deck.resetAttributeFilters}
-              hasActiveAttributeFilters={deck.hasActiveAttributeFilters}
-              canUndo={deck.canUndo}
-              onUndo={deck.handleUndo}
-              canPrev={deck.canPrev}
-              onPrev={deck.handlePrev}
-              canNext={deck.canNext}
-              onNext={deck.handleNext}
-              currentNumber={deck.currentNumber}
-            />
-          </div>
-
-          {/* Mobile Experience (Shows on smaller screens) */}
-          <div className="block lg:hidden">
-            <MobileFlow
-              activePet={deck.activePet}
-              isDeckEmpty={deck.isDeckEmpty}
-              savedPets={deck.savedPets}
-              selectedSpecies={deck.selectedSpecies}
-              onSelectSpecies={deck.setSelectedSpecies}
-              onPass={deck.handlePass}
-              onSave={handleSaveWithAuth}
-              toastMessage={deck.toastMessage}
-              onViewProfile={deck.openProfile}
-              isApplied={deck.isApplied}
-              user={auth.user}
-              isAuthenticated={auth.isAuthenticated}
-              onOpenSignIn={() => auth.openAuthModal()}
-              onOpenDashboard={() => setView("dashboard")}
-              userLocation={deck.userLocation}
-              onUpdateLocation={deck.setUserLocation}
-              lifestyleFilters={deck.lifestyleFilters}
-              onToggleLifestyleFilter={deck.toggleLifestyleFilter}
-              onResetFilters={deck.resetAllFilters}
-              attributeFilters={deck.attributeFilters}
-              onSetAttributeFilter={deck.setAttributeFilter}
-              onResetAttributeFilters={deck.resetAttributeFilters}
-              hasActiveAttributeFilters={deck.hasActiveAttributeFilters}
-              canUndo={deck.canUndo}
-              onUndo={deck.handleUndo}
-              canPrev={deck.canPrev}
-              onPrev={deck.handlePrev}
-              canNext={deck.canNext}
-              onNext={deck.handleNext}
-              currentNumber={deck.currentNumber}
-              totalNumber={deck.totalCount}
-            />
-          </div>
-        </>
+        <MatchingView
+          activePet={deck.activePet}
+          isDeckEmpty={deck.isDeckEmpty}
+          savedPets={deck.savedPets}
+          selectedSpecies={deck.selectedSpecies}
+          onSelectSpecies={deck.setSelectedSpecies}
+          lifestyleFilters={deck.lifestyleFilters}
+          onToggleLifestyleFilter={deck.toggleLifestyleFilter}
+          onResetFilters={deck.resetAllFilters}
+          totalCount={deck.totalCount}
+          onPass={deck.handlePass}
+          onSave={handleSaveWithAuth}
+          toastMessage={deck.toastMessage}
+          onViewProfile={deck.openProfile}
+          isApplied={deck.isApplied}
+          onOutboundApply={deck.recordOutboundApplyClick}
+          user={auth.user}
+          isAuthenticated={auth.isAuthenticated}
+          onOpenSignIn={() => auth.openAuthModal()}
+          onOpenDashboard={() => setView("dashboard")}
+          userLocation={deck.userLocation}
+          onUpdateLocation={deck.setUserLocation}
+          attributeFilters={deck.attributeFilters}
+          onSetAttributeFilter={deck.setAttributeFilter}
+          onResetAttributeFilters={deck.resetAttributeFilters}
+          hasActiveAttributeFilters={deck.hasActiveAttributeFilters}
+          canUndo={deck.canUndo}
+          onUndo={deck.handleUndo}
+          canPrev={deck.canPrev}
+          onPrev={deck.handlePrev}
+          canNext={deck.canNext}
+          onNext={deck.handleNext}
+          currentNumber={deck.currentNumber}
+        />
       )}
 
       {/* Auth Modal (Sign In / Register) */}

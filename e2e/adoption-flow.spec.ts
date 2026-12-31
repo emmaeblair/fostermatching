@@ -4,7 +4,7 @@ async function completeOnboarding(page: Page) {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /find your new best friend/i })).toBeVisible();
   await page.getByRole("button", { name: /find my best friend/i }).click();
-  await expect(page.getByText(/companion 1 of/i).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/companion 1 of/i)).toBeVisible();
 }
 
 test.describe("AdoptionMatch core flows", () => {
@@ -12,7 +12,7 @@ test.describe("AdoptionMatch core flows", () => {
     await completeOnboarding(page);
 
     // Guests see Local Rescues sidebar and do not see "Not My Fit"
-    await expect(page.getByText("Local Rescue Partners").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Local Rescue Partners")).toBeVisible();
     await expect(page.getByRole("button", { name: /not my fit/i })).toHaveCount(0);
 
     // Step forward through every pet using the neutral Next button
@@ -44,7 +44,7 @@ test.describe("AdoptionMatch core flows", () => {
     await page.getByRole("button", { name: /continue with google/i }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /not my fit/i })).toBeVisible();
-    await expect(page.getByText("Pet Attribute Filters").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Pet Attribute Filters")).toBeVisible();
 
     // Open User Pack Dashboard, verify saved pet appears and opens Profile modal
     await page.getByRole("button", { name: /my pack \(1\)/i }).click();
@@ -66,6 +66,6 @@ test.describe("AdoptionMatch core flows", () => {
     await page.getByRole("button", { name: /filters/i }).click();
     await expect(page.getByText("Lifestyle Compatibility").filter({ visible: true })).toBeVisible();
     await page.getByRole("button", { name: /show \d+ companions/i }).click();
-    await expect(page.getByText(/companion 1 of/i).filter({ visible: true })).toBeVisible();
+    await expect(page.getByText(/companion 1 of/i)).toBeVisible();
   });
 });
