@@ -1,19 +1,152 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import { usePetDeck } from "../usePetDeck";
+import {
+  usePetDeck,
+  matchesAttributeFilters,
+  INITIAL_ATTRIBUTE_FILTERS,
+  NOT_SPECIFIED_BREED,
+} from "../usePetDeck";
 import { MOCK_PETS, MOCK_ARCHIVED_PETS } from "@/data/mock-pets";
+import { Pet } from "@/types/pet";
+
+function makeMockPet(overrides: Partial<Pet> = {}): Pet {
+  return {
+    ...MOCK_PETS[0],
+    id: "test-pet",
+    breed: "Terrier Mix",
+    age: "2 yrs",
+    gender: "Male",
+    weightLbs: 30,
+    weightRangeLbs: undefined,
+    hypoallergenic: false,
+    ...overrides,
+  };
+}
+
+describe("matchesAttributeFilters (pure filter logic)", () => {
+  it("matches multi-select breeds with OR logic and handles Not Specified for blank breeds", () => {
+    const terrier = makeMockPet({ breed: "Terrier Mix" });
+    const unknownBreed = makeMockPet({ breed: "" });
+
+    expect(
+      matchesAttributeFilters(terrier, {
+        ...INITIAL_ATTRIBUTE_FILTERS,
+        breeds: ["Golden Retriever Mix", "Terrier Mix"],
+      })
+    ).toBe(true);
+
+    expect(
+      matchesAttributeFilters(unknownBreed, {
+        ...INITIAL_ATTRIBUTE_FILTERS,
+        breeds: [NOT_SPECIFIED_BREED],
+      })
+    ).toBe(true);
+
+    expect(
+      matchesAttributeFilters(terrier, {
+        ...INITIAL_ATTRIBUTE_FILTERS,
+        breeds: [NOT_SPECIFIED_BREED],
+      })
+    ).toBe(false);
+  });
+
+  it("matches multi-select ages and genders", () => {
+    const youngFemale = makeMockPet({ age: "2 yrs", gender: "Female" });
+
+    expect(
+      matchesAttributeFilters(youngFemale, {
+        ...INITIAL_ATTRIBUTE_FILTERS,
+        ages: ["young", "adult"],
+        genders: ["Female"],
+      })
+    ).toBe(true);
+
+    expect(
+      matchesAttributeFilters(youngFemale, {
+        ...INITIAL_ATTRIBUTE_FILTERS,
+        ages: ["senior"],
+      })
+    ).toBe(false);
+  });
+
+  it("matches pet weight ranges using interval overlap and supports kg conversion", () => {
+    const rangePet = makeMockPet({ weightLbs: 38, weightRangeLbs: { min: 35, max: 42 } });
+    const noWeightPet = makeMockPet({ weightLbs: undefined, weightRangeLbs: undefined });
+
+    // Overlaps [35, 42] with [40, 60]
+    expect(
+      matchesAttributeFilters(rangePet, {
+        ...INITIAL_ATTRIBUTE_FILTERS,
+        minWeight: "40",
+        maxWeight: "60",
+        weightUnit: "lbs",
+      })
+    ).toBe(true);
+
+    // Does not overlap [35, 42] with [43, 60]
+    expect(
+      matchesAttributeFilters(rangePet, {
+        ...INITIAL_ATTRIBUTE_FILTERS,
+        minWeight: "43",
+        maxWeight: "60",
+        weightUnit: "lbs",
+      })
+    ).toBe(false);
+
+    // 18 kg ≈ 39.7 lbs -> overlaps [35, 42]
+    expect(
+      matchesAttributeFilters(rangePet, {
+        ...INITIAL_ATTRIBUTE_FILTERS,
+        minWeight: "18",
+        maxWeight: "25",
+        weightUnit: "kg",
+      })
+    ).toBe(true);
+
+    // Missing weight is excluded when a weight filter is active
+    expect(
+      matchesAttributeFilters(noWeightPet, {
+        ...INITIAL_ATTRIBUTE_FILTERS,
+        minWeight: "10",
+        maxWeight: "50",
+        weightUnit: "lbs",
+      })
+    ).toBe(false);
+  });
+
+  it("filters hypoallergenic strictly by yes, no, or unknown", () => {
+    const hypoYes = makeMockPet({ hypoallergenic: true });
+    const hypoNo = makeMockPet({ hypoallergenic: false });
+    const hypoUnknown = makeMockPet({ hypoallergenic: null });
+
+    expect(
+      matchesAttributeFilters(hypoYes, { ...INITIAL_ATTRIBUTE_FILTERS, hypoallergenic: "yes" })
+    ).toBe(true);
+    expect(
+      matchesAttributeFilters(hypoUnknown, { ...INITIAL_ATTRIBUTE_FILTERS, hypoallergenic: "yes" })
+    ).toBe(false);
+    expect(
+      matchesAttributeFilters(hypoNo, { ...INITIAL_ATTRIBUTE_FILTERS, hypoallergenic: "no" })
+    ).toBe(true);
+    expect(
+      matchesAttributeFilters(hypoUnknown, { ...INITIAL_ATTRIBUTE_FILTERS, hypoallergenic: "unknown" })
+    ).toBe(true);
+  });
+});
 
 describe("usePetDeck", () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it("filters pets by species, lifestyle, and attributes, and resets cleanly", () => {
+  it("derives breed options dynamically + Not Specified, filters by species/lifestyle/attributes, and resets", () => {
     const { result } = renderHook(() => usePetDeck());
     const expectedDogs = MOCK_PETS.filter((p) => p.species === "dog").length;
     const expectedCats = MOCK_PETS.filter((p) => p.species === "cat").length;
 
     expect(result.current.totalCount).toBe(MOCK_PETS.length);
+    expect(result.current.availableBreeds).toContain("Terrier Mix");
+    expect(result.current.availableBreeds).toContain(NOT_SPECIFIED_BREED);
 
     act(() => result.current.setSelectedSpecies("dog"));
     expect(result.current.totalCount).toBe(expectedDogs);
@@ -28,10 +161,12 @@ describe("usePetDeck", () => {
 
     act(() => {
       result.current.toggleLifestyleFilter("apartmentOnly");
-      result.current.setAttributeFilter("goodWithCats", true);
+      result.current.toggleLifestyleFilter("kidFriendlyOnly");
+      result.current.setAttributeFilter("hypoallergenic", "yes");
     });
     expect(result.current.activePet?.compatibility.apartmentFriendly).toBe(true);
-    expect(result.current.activePet?.compatibility.goodWithCats).toBe(true);
+    expect(result.current.activePet?.compatibility.goodWithKids).toBe(true);
+    expect(result.current.activePet?.hypoallergenic).toBe(true);
     expect(result.current.hasActiveAttributeFilters).toBe(true);
 
     act(() => result.current.resetAllFilters());

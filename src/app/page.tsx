@@ -116,6 +116,7 @@ export default function MatchingPage() {
           userLocation={deck.userLocation}
           onUpdateLocation={deck.setUserLocation}
           attributeFilters={deck.attributeFilters}
+          availableBreeds={deck.availableBreeds}
           onSetAttributeFilter={deck.setAttributeFilter}
           onResetAttributeFilters={deck.resetAttributeFilters}
           hasActiveAttributeFilters={deck.hasActiveAttributeFilters}

@@ -37,6 +37,8 @@ export interface Pet {
   gender: 'Male' | 'Female';
   size: 'Small' | 'Medium' | 'Large';
   weightLbs?: number;
+  weightRangeLbs?: { min: number; max: number };
+  hypoallergenic?: boolean | null;
   color?: string;
   distanceMiles: number;
   photos: string[];

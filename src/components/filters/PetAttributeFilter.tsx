@@ -1,10 +1,12 @@
 "use client";
 
-import { PetAttributeFilters } from "@/hooks/usePetDeck";
-import { SlidersHorizontal, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { AgeBucket, HypoallergenicFilter, PetAttributeFilters } from "@/hooks/usePetDeck";
+import { SlidersHorizontal, RotateCcw, ChevronDown, Check, Search } from "lucide-react";
 
 interface PetAttributeFilterProps {
   attributeFilters: PetAttributeFilters;
+  availableBreeds: string[];
   onSetFilter: <K extends keyof PetAttributeFilters>(
     key: K,
     value: PetAttributeFilters[K]
@@ -13,62 +15,166 @@ interface PetAttributeFilterProps {
   hasActiveFilters: boolean;
 }
 
-const BREED_OPTIONS = [
-  { label: "All Breeds", value: "all" },
-  { label: "Terrier Mix", value: "terrier" },
-  { label: "Australian Shepherd Mix", value: "australian shepherd" },
-  { label: "Golden Retriever Mix", value: "golden retriever" },
-  { label: "Domestic Short Hair", value: "domestic short hair" },
-  { label: "Calico Short Hair", value: "calico" },
-];
-
-const COLOR_OPTIONS = [
-  { label: "All Colors", value: "all" },
-  { label: "Golden / Blonde", value: "golden" },
-  { label: "Tan & White", value: "tan" },
-  { label: "Tri-color", value: "tri-color" },
-  { label: "White & Gray", value: "gray" },
-  { label: "Calico", value: "calico" },
-];
-
-const SIZE_OPTIONS: { label: string; value: PetAttributeFilters["size"] }[] = [
-  { label: "All Sizes", value: "all" },
-  { label: "Small (<25 lb)", value: "Small" },
-  { label: "Medium (25–55 lb)", value: "Medium" },
-  { label: "Large (55+ lb)", value: "Large" },
-];
-
-const GENDER_OPTIONS: { label: string; value: PetAttributeFilters["gender"] }[] = [
-  { label: "All", value: "all" },
-  { label: "Male ♂", value: "Male" },
-  { label: "Female ♀", value: "Female" },
-];
-
-const AGE_OPTIONS: { label: string; value: PetAttributeFilters["age"] }[] = [
-  { label: "All Ages", value: "all" },
+const AGE_OPTIONS: { label: string; value: AgeBucket }[] = [
   { label: "Puppy / Kitten (<1 yr)", value: "puppy_kitten" },
   { label: "Young (1–3 yrs)", value: "young" },
   { label: "Adult (4–7 yrs)", value: "adult" },
   { label: "Senior (8+ yrs)", value: "senior" },
 ];
 
+const GENDER_OPTIONS: { label: string; value: "Male" | "Female" }[] = [
+  { label: "Male", value: "Male" },
+  { label: "Female", value: "Female" },
+];
+
+const HYPOALLERGENIC_OPTIONS: { label: string; value: HypoallergenicFilter }[] = [
+  { label: "Any", value: "any" },
+  { label: "Yes", value: "yes" },
+  { label: "No", value: "no" },
+  { label: "Unknown", value: "unknown" },
+];
+
+interface MultiSelectDropdownProps<T extends string> {
+  label: string;
+  placeholder: string;
+  options: { label: string; value: T }[];
+  selected: T[];
+  onChange: (next: T[]) => void;
+  searchable?: boolean;
+}
+
+function MultiSelectDropdown<T extends string>({
+  label,
+  placeholder,
+  options,
+  selected,
+  onChange,
+  searchable = false,
+}: MultiSelectDropdownProps<T>) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const toggleValue = (val: T) => {
+    if (selected.includes(val)) {
+      onChange(selected.filter((v) => v !== val));
+    } else {
+      onChange([...selected, val]);
+    }
+  };
+
+  const filteredOptions = searchable && query.trim()
+    ? options.filter((opt) => opt.label.toLowerCase().includes(query.trim().toLowerCase()))
+    : options;
+
+  const summaryText =
+    selected.length === 0
+      ? placeholder
+      : selected.length === 1
+      ? options.find((o) => o.value === selected[0])?.label ?? selected[0]
+      : `${selected.length} selected`;
+
+  return (
+    <div className="space-y-1">
+      <span className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
+        {label}
+      </span>
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        className={`w-full py-1.5 px-2.5 rounded-xl border text-xs font-extrabold transition-all flex items-center justify-between gap-2 ${
+          selected.length > 0
+            ? "bg-periwinkle-light border-periwinkle text-cocoa"
+            : "bg-slate-50 border-slate-200 text-cocoa hover:bg-slate-100"
+        }`}
+      >
+        <span className="truncate">{summaryText}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-cocoa-muted shrink-0 transition-transform ${
+            isOpen ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {isOpen && (
+        <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-md space-y-1.5">
+          {searchable && (
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-cocoa-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`Search ${label.toLowerCase()}...`}
+                className="w-full py-1.5 pl-8 pr-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-cocoa focus:outline-none focus:border-periwinkle"
+              />
+            </div>
+          )}
+
+          <div className="max-h-36 overflow-y-auto space-y-1">
+            {filteredOptions.length > 0 ? (
+              filteredOptions.map((opt) => {
+                const isChecked = selected.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => toggleValue(opt.value)}
+                    className={`w-full py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-between gap-2 text-left transition-colors ${
+                      isChecked
+                        ? "bg-sunset/10 text-sunset-dark"
+                        : "text-cocoa hover:bg-slate-50"
+                    }`}
+                  >
+                    <span className="truncate">{opt.label}</span>
+                    <span
+                      className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
+                        isChecked
+                          ? "bg-sunset border-sunset text-white"
+                          : "border-slate-300 bg-white"
+                      }`}
+                    >
+                      {isChecked && <Check className="w-3 h-3" />}
+                    </span>
+                  </button>
+                );
+              })
+            ) : (
+              <p className="text-xs font-medium text-cocoa-muted py-1 px-2">No matches</p>
+            )}
+          </div>
+
+          {selected.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onChange([])}
+              className="w-full pt-1 border-t border-slate-100 text-xs font-extrabold text-sunset hover:underline text-left px-1"
+            >
+              Clear {label.toLowerCase()}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function PetAttributeFilter({
   attributeFilters,
+  availableBreeds,
   onSetFilter,
   onResetFilters,
   hasActiveFilters,
 }: PetAttributeFilterProps) {
-  // Count how many attribute filters are active
   const activeCount = [
-    attributeFilters.breed !== "all",
-    attributeFilters.size !== "all",
-    attributeFilters.gender !== "all",
-    attributeFilters.age !== "all",
-    attributeFilters.color !== "all",
-    attributeFilters.goodWithDogs,
-    attributeFilters.goodWithCats,
-    attributeFilters.goodWithKids,
+    attributeFilters.breeds.length > 0,
+    attributeFilters.ages.length > 0,
+    attributeFilters.genders.length > 0,
+    attributeFilters.minWeight.trim() !== "" || attributeFilters.maxWeight.trim() !== "",
+    attributeFilters.hypoallergenic !== "any",
   ].filter(Boolean).length;
+
+  const breedOptions = availableBreeds.map((b) => ({ label: b, value: b }));
 
   return (
     <div className="bg-white/95 rounded-[24px] p-4 shadow-xl border border-cocoa/15 text-cocoa space-y-3">
@@ -90,7 +196,7 @@ export function PetAttributeFilter({
               )}
             </div>
             <p className="text-xs font-medium text-cocoa-muted leading-tight">
-              Physical &amp; social traits
+              Physical traits
             </p>
           </div>
         </div>
@@ -107,160 +213,112 @@ export function PetAttributeFilter({
         )}
       </div>
 
-      {/* Breed Select */}
-      <div className="space-y-1">
-        <label htmlFor="filter-breed-select" className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-          Breed
-        </label>
-        <select
-          id="filter-breed-select"
-          value={attributeFilters.breed}
-          onChange={(e) => onSetFilter("breed", e.target.value)}
-          className="w-full py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer truncate"
-        >
-          {BREED_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* Breed Multi-Select (Derived dynamically + Not Specified) */}
+      <MultiSelectDropdown
+        label="Breed"
+        placeholder="All Breeds"
+        options={breedOptions}
+        selected={attributeFilters.breeds}
+        onChange={(next) => onSetFilter("breeds", next)}
+        searchable
+      />
 
-      {/* Color Select */}
-      <div className="space-y-1">
-        <label htmlFor="filter-color-select" className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-          Color
-        </label>
-        <select
-          id="filter-color-select"
-          value={attributeFilters.color}
-          onChange={(e) => onSetFilter("color", e.target.value)}
-          className="w-full py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer truncate"
-        >
-          {COLOR_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* Age Multi-Select */}
+      <MultiSelectDropdown
+        label="Age"
+        placeholder="All Ages"
+        options={AGE_OPTIONS}
+        selected={attributeFilters.ages}
+        onChange={(next) => onSetFilter("ages", next)}
+      />
 
-      {/* Size Range: 2x2 Grid fits comfortably in sidebar */}
-      <div className="space-y-1">
-        <label className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-          Size Range
-        </label>
+      {/* Gender Multi-Select */}
+      <MultiSelectDropdown
+        label="Gender"
+        placeholder="All Genders"
+        options={GENDER_OPTIONS}
+        selected={attributeFilters.genders}
+        onChange={(next) => onSetFilter("genders", next)}
+      />
+
+      {/* Weight Range (Interval Overlap + lbs / kg toggle) */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-black uppercase tracking-wider text-cocoa-muted">
+            Weight Range
+          </span>
+          <div className="inline-flex rounded-full bg-slate-100 p-0.5 border border-slate-200">
+            <button
+              type="button"
+              onClick={() => onSetFilter("weightUnit", "lbs")}
+              className={`px-2 py-0.5 rounded-full text-xs font-extrabold transition-all ${
+                attributeFilters.weightUnit === "lbs"
+                  ? "bg-sunset text-white"
+                  : "text-cocoa-muted hover:text-cocoa"
+              }`}
+            >
+              lbs
+            </button>
+            <button
+              type="button"
+              onClick={() => onSetFilter("weightUnit", "kg")}
+              className={`px-2 py-0.5 rounded-full text-xs font-extrabold transition-all ${
+                attributeFilters.weightUnit === "kg"
+                  ? "bg-sunset text-white"
+                  : "text-cocoa-muted hover:text-cocoa"
+              }`}
+            >
+              kg
+            </button>
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 gap-1.5">
-          {SIZE_OPTIONS.map((opt) => {
-            const isSelected = attributeFilters.size === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onSetFilter("size", opt.value)}
-                className={`py-1.5 px-2 rounded-xl text-xs font-extrabold border transition-all text-center truncate ${
-                  isSelected
-                    ? "bg-sunset text-white border-sunset shadow-xs"
-                    : "bg-slate-50 border-slate-200 text-cocoa hover:bg-slate-100"
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
+          <input
+            type="number"
+            min={0}
+            inputMode="decimal"
+            aria-label={`Min weight (${attributeFilters.weightUnit})`}
+            placeholder={`Min (${attributeFilters.weightUnit})`}
+            value={attributeFilters.minWeight}
+            onChange={(e) => onSetFilter("minWeight", e.target.value)}
+            className="w-full py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white"
+          />
+          <input
+            type="number"
+            min={0}
+            inputMode="decimal"
+            aria-label={`Max weight (${attributeFilters.weightUnit})`}
+            placeholder={`Max (${attributeFilters.weightUnit})`}
+            value={attributeFilters.maxWeight}
+            onChange={(e) => onSetFilter("maxWeight", e.target.value)}
+            className="w-full py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white"
+          />
         </div>
       </div>
 
-      {/* Gender: 3-column pill row */}
+      {/* Hypoallergenic Single-Select (Any / Yes / No / Unknown) */}
       <div className="space-y-1">
-        <label className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-          Gender
-        </label>
-        <div className="grid grid-cols-3 gap-1">
-          {GENDER_OPTIONS.map((opt) => {
-            const isSelected = attributeFilters.gender === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onSetFilter("gender", opt.value)}
-                className={`py-1.5 px-1 rounded-xl text-xs font-extrabold border transition-all text-center truncate ${
-                  isSelected
-                    ? "bg-sunset text-white border-sunset shadow-xs"
-                    : "bg-slate-50 border-slate-200 text-cocoa hover:bg-slate-100"
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Age Range Select */}
-      <div className="space-y-1">
-        <label htmlFor="filter-age-select" className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-          Age Range
+        <label
+          htmlFor="filter-hypoallergenic-select"
+          className="block text-xs font-black uppercase tracking-wider text-cocoa-muted"
+        >
+          Hypoallergenic
         </label>
         <select
-          id="filter-age-select"
-          value={attributeFilters.age}
-          onChange={(e) => onSetFilter("age", e.target.value as PetAttributeFilters["age"])}
-          className="w-full py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer truncate"
+          id="filter-hypoallergenic-select"
+          value={attributeFilters.hypoallergenic}
+          onChange={(e) =>
+            onSetFilter("hypoallergenic", e.target.value as HypoallergenicFilter)
+          }
+          className="w-full py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-cocoa focus:outline-none focus:border-periwinkle focus:bg-white transition-all cursor-pointer"
         >
-          {AGE_OPTIONS.map((opt) => (
+          {HYPOALLERGENIC_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
             </option>
           ))}
         </select>
-      </div>
-
-      {/* Good With (Social Compatibility) */}
-      <div className="space-y-1 pt-2 border-t border-slate-100">
-        <label className="block text-xs font-black uppercase tracking-wider text-cocoa-muted">
-          Good With
-        </label>
-        <div className="grid grid-cols-3 gap-1">
-          <button
-            type="button"
-            onClick={() => onSetFilter("goodWithDogs", !attributeFilters.goodWithDogs)}
-            className={`py-1.5 px-1 rounded-xl text-xs font-extrabold transition-all border text-center truncate ${
-              attributeFilters.goodWithDogs
-                ? "bg-sunset text-white border-sunset shadow-xs"
-                : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
-            }`}
-            title="Good with other dogs"
-          >
-            <span>🐶 Dogs</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSetFilter("goodWithCats", !attributeFilters.goodWithCats)}
-            className={`py-1.5 px-1 rounded-xl text-xs font-extrabold transition-all border text-center truncate ${
-              attributeFilters.goodWithCats
-                ? "bg-sunset text-white border-sunset shadow-xs"
-                : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
-            }`}
-            title="Good with cats"
-          >
-            <span>🐱 Cats</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSetFilter("goodWithKids", !attributeFilters.goodWithKids)}
-            className={`py-1.5 px-1 rounded-xl text-xs font-extrabold transition-all border text-center truncate ${
-              attributeFilters.goodWithKids
-                ? "bg-sunset text-white border-sunset shadow-xs"
-                : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
-            }`}
-            title="Good with kids"
-          >
-            <span>👶 Kids</span>
-          </button>
-        </div>
       </div>
     </div>
   );

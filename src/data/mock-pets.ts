@@ -10,6 +10,7 @@ export const MOCK_PETS: Pet[] = [
     gender: "Male",
     size: "Medium",
     weightLbs: 28,
+    hypoallergenic: true,
     color: "Tan & White",
     distanceMiles: 3.2,
     photos: [
@@ -65,6 +66,8 @@ export const MOCK_PETS: Pet[] = [
     gender: "Female",
     size: "Medium",
     weightLbs: 38,
+    weightRangeLbs: { min: 35, max: 42 },
+    hypoallergenic: false,
     color: "Tri-color",
     distanceMiles: 5.1,
     photos: [
@@ -114,6 +117,7 @@ export const MOCK_PETS: Pet[] = [
     gender: "Female",
     size: "Small",
     weightLbs: 9,
+    hypoallergenic: null,
     color: "White & Gray",
     distanceMiles: 2.8,
     photos: [
@@ -163,6 +167,7 @@ export const MOCK_PETS: Pet[] = [
     gender: "Male",
     size: "Large",
     weightLbs: 58,
+    hypoallergenic: false,
     color: "Golden",
     distanceMiles: 4.5,
     photos: [
@@ -212,6 +217,7 @@ export const MOCK_PETS: Pet[] = [
     gender: "Female",
     size: "Small",
     weightLbs: 7,
+    hypoallergenic: null,
     color: "Calico",
     distanceMiles: 1.9,
     photos: [

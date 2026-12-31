@@ -76,6 +76,7 @@ interface MatchingViewProps {
   userLocation?: UserLocation | null;
   onUpdateLocation?: (loc: UserLocation) => void;
   attributeFilters?: PetAttributeFilters;
+  availableBreeds?: string[];
   onSetAttributeFilter?: <K extends keyof PetAttributeFilters>(
     key: K,
     value: PetAttributeFilters[K]
@@ -114,6 +115,7 @@ export function MatchingView({
   userLocation,
   onUpdateLocation,
   attributeFilters,
+  availableBreeds = [],
   onSetAttributeFilter,
   onResetAttributeFilters,
   hasActiveAttributeFilters,
@@ -136,6 +138,7 @@ export function MatchingView({
     lifestyleFilters.apartmentOnly,
     lifestyleFilters.catFriendlyOnly,
     lifestyleFilters.dogFriendlyOnly,
+    lifestyleFilters.kidFriendlyOnly,
   ].filter(Boolean).length;
 
   const activeFilterCount = activeLifestyleCount + (hasActiveAttributeFilters ? 1 : 0);
@@ -349,6 +352,7 @@ export function MatchingView({
             {attributeFilters && onSetAttributeFilter && onResetAttributeFilters && (
               <PetAttributeFilter
                 attributeFilters={attributeFilters}
+                availableBreeds={availableBreeds}
                 onSetFilter={onSetAttributeFilter}
                 onResetFilters={onResetAttributeFilters}
                 hasActiveFilters={!!hasActiveAttributeFilters}
@@ -429,6 +433,25 @@ export function MatchingView({
                     }`}
                   >
                     {lifestyleFilters.dogFriendlyOnly && "✓"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleLifestyleFilter("kidFriendlyOnly")}
+                  className={`w-full py-1.5 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-between border ${
+                    lifestyleFilters.kidFriendlyOnly
+                      ? "bg-sunset text-white border-sunset shadow-xs"
+                      : "bg-slate-50 text-cocoa border-slate-200 hover:bg-slate-100"
+                  }`}
+                >
+                  <span>👶 Good with Kids</span>
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-xs font-black ${
+                      lifestyleFilters.kidFriendlyOnly ? "bg-white text-sunset" : "border border-slate-300"
+                    }`}
+                  >
+                    {lifestyleFilters.kidFriendlyOnly && "✓"}
                   </span>
                 </button>
               </div>
@@ -735,6 +758,7 @@ export function MatchingView({
               {attributeFilters && onSetAttributeFilter && onResetAttributeFilters && (
                 <PetAttributeFilter
                   attributeFilters={attributeFilters}
+                  availableBreeds={availableBreeds}
                   onSetFilter={onSetAttributeFilter}
                   onResetFilters={onResetAttributeFilters}
                   hasActiveFilters={!!hasActiveAttributeFilters}
@@ -781,6 +805,17 @@ export function MatchingView({
                     }`}
                   >
                     🐶 Friendly with Dogs
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleLifestyleFilter("kidFriendlyOnly")}
+                    className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all border ${
+                      lifestyleFilters.kidFriendlyOnly
+                        ? "bg-sunset text-white border-sunset shadow-xs"
+                        : "bg-white text-cocoa border-slate-200"
+                    }`}
+                  >
+                    👶 Good with Kids
                   </button>
                 </div>
               </div>

@@ -4,10 +4,18 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { MOCK_PETS, MOCK_ARCHIVED_PETS } from "@/data/mock-pets";
 import { Pet, Species } from "@/types/pet";
 
+export const NOT_SPECIFIED_BREED = "Not Specified";
+export const LBS_PER_KG = 2.20462;
+
+export type AgeBucket = "puppy_kitten" | "young" | "adult" | "senior";
+export type WeightUnit = "lbs" | "kg";
+export type HypoallergenicFilter = "any" | "yes" | "no" | "unknown";
+
 export interface LifestyleFilterState {
   apartmentOnly: boolean;
   catFriendlyOnly: boolean;
   dogFriendlyOnly: boolean;
+  kidFriendlyOnly: boolean;
 }
 
 export interface UserLocation {
@@ -18,26 +26,86 @@ export interface UserLocation {
 }
 
 export interface PetAttributeFilters {
-  breed: string;
-  size: 'all' | 'Small' | 'Medium' | 'Large';
-  gender: 'all' | 'Male' | 'Female';
-  age: 'all' | 'puppy_kitten' | 'young' | 'adult' | 'senior';
-  color: string;
-  goodWithDogs: boolean;
-  goodWithCats: boolean;
-  goodWithKids: boolean;
+  breeds: string[];
+  ages: AgeBucket[];
+  genders: ("Male" | "Female")[];
+  minWeight: string;
+  maxWeight: string;
+  weightUnit: WeightUnit;
+  hypoallergenic: HypoallergenicFilter;
 }
 
 export const INITIAL_ATTRIBUTE_FILTERS: PetAttributeFilters = {
-  breed: 'all',
-  size: 'all',
-  gender: 'all',
-  age: 'all',
-  color: 'all',
-  goodWithDogs: false,
-  goodWithCats: false,
-  goodWithKids: false,
+  breeds: [],
+  ages: [],
+  genders: [],
+  minWeight: "",
+  maxWeight: "",
+  weightUnit: "lbs",
+  hypoallergenic: "any",
 };
+
+function getAgeBucket(age: string): AgeBucket | null {
+  const parsedYears = parseInt(age, 10);
+  if (isNaN(parsedYears)) return null;
+  if (parsedYears < 1) return "puppy_kitten";
+  if (parsedYears <= 3) return "young";
+  if (parsedYears <= 7) return "adult";
+  return "senior";
+}
+
+// Pure filter helper exported so unit tests can pass inline mock pets directly
+export function matchesAttributeFilters(pet: Pet, filters: PetAttributeFilters): boolean {
+  if (filters.breeds.length > 0) {
+    const petBreed = pet.breed?.trim() || NOT_SPECIFIED_BREED;
+    if (!filters.breeds.some((b) => b.toLowerCase() === petBreed.toLowerCase())) {
+      return false;
+    }
+  }
+
+  if (filters.ages.length > 0) {
+    const bucket = getAgeBucket(pet.age);
+    if (!bucket || !filters.ages.includes(bucket)) {
+      return false;
+    }
+  }
+
+  if (filters.genders.length > 0 && !filters.genders.includes(pet.gender)) {
+    return false;
+  }
+
+  const parsedMin = filters.minWeight.trim() !== "" ? Number(filters.minWeight) : null;
+  const parsedMax = filters.maxWeight.trim() !== "" ? Number(filters.maxWeight) : null;
+  const hasMin = parsedMin !== null && !Number.isNaN(parsedMin);
+  const hasMax = parsedMax !== null && !Number.isNaN(parsedMax);
+
+  if (hasMin || hasMax) {
+    const scale = filters.weightUnit === "kg" ? LBS_PER_KG : 1;
+    const filterMinLbs = hasMin ? parsedMin * scale : null;
+    const filterMaxLbs = hasMax ? parsedMax * scale : null;
+
+    const petMinLbs = pet.weightRangeLbs?.min ?? pet.weightLbs ?? null;
+    const petMaxLbs = pet.weightRangeLbs?.max ?? pet.weightLbs ?? null;
+
+    if (petMinLbs === null || petMaxLbs === null) {
+      return false;
+    }
+    if (filterMinLbs !== null && petMaxLbs < filterMinLbs) {
+      return false;
+    }
+    if (filterMaxLbs !== null && petMinLbs > filterMaxLbs) {
+      return false;
+    }
+  }
+
+  if (filters.hypoallergenic !== "any") {
+    if (filters.hypoallergenic === "yes" && pet.hypoallergenic !== true) return false;
+    if (filters.hypoallergenic === "no" && pet.hypoallergenic !== false) return false;
+    if (filters.hypoallergenic === "unknown" && pet.hypoallergenic != null) return false;
+  }
+
+  return true;
+}
 
 export function usePetDeck() {
   const [selectedSpecies, setSelectedSpecies] = useState<Species | "all">("all");
@@ -45,6 +113,7 @@ export function usePetDeck() {
     apartmentOnly: false,
     catFriendlyOnly: false,
     dogFriendlyOnly: false,
+    kidFriendlyOnly: false,
   });
   const [attributeFilters, setAttributeFilters] = useState<PetAttributeFilters>(INITIAL_ATTRIBUTE_FILTERS);
   const [userLocation, setUserLocationState] = useState<UserLocation | null>(null);
@@ -114,6 +183,18 @@ export function usePetDeck() {
     };
   }, []);
 
+  // Derive breed options dynamically from available inventory + "Not Specified"
+  const availableBreeds = [
+    ...Array.from(
+      new Set(
+        MOCK_PETS.filter((p) => selectedSpecies === "all" || p.species === selectedSpecies)
+          .map((p) => p.breed?.trim())
+          .filter((b): b is string => Boolean(b))
+      )
+    ).sort((a, b) => a.localeCompare(b)),
+    NOT_SPECIFIED_BREED,
+  ];
+
   // Filter available pets based on selected species, distance radius, lifestyle toggles & pet attributes
   const filteredPets = MOCK_PETS.filter((pet) => {
     // 1. If a pet has already been saved to the pack, do not show it in the browsing stack
@@ -136,54 +217,11 @@ export function usePetDeck() {
     if (lifestyleFilters.dogFriendlyOnly && pet.compatibility.goodWithDogs !== true) {
       return false;
     }
-
-    // Baseline Pet Attribute Filters
-    if (attributeFilters.breed !== "all") {
-      if (!pet.breed.toLowerCase().includes(attributeFilters.breed.toLowerCase())) {
-        return false;
-      }
-    }
-    if (attributeFilters.size !== "all") {
-      if (pet.size !== attributeFilters.size) {
-        return false;
-      }
-    }
-    if (attributeFilters.gender !== "all") {
-      if (pet.gender !== attributeFilters.gender) {
-        return false;
-      }
-    }
-    if (attributeFilters.age !== "all") {
-      const parsedYears = parseInt(pet.age, 10);
-      if (attributeFilters.age === "puppy_kitten" && (isNaN(parsedYears) || parsedYears >= 1)) {
-        return false;
-      }
-      if (attributeFilters.age === "young" && (isNaN(parsedYears) || parsedYears < 1 || parsedYears > 3)) {
-        return false;
-      }
-      if (attributeFilters.age === "adult" && (isNaN(parsedYears) || parsedYears < 4 || parsedYears > 7)) {
-        return false;
-      }
-      if (attributeFilters.age === "senior" && (isNaN(parsedYears) || parsedYears < 8)) {
-        return false;
-      }
-    }
-    if (attributeFilters.color !== "all" && pet.color) {
-      if (!pet.color.toLowerCase().includes(attributeFilters.color.toLowerCase())) {
-        return false;
-      }
-    }
-    if (attributeFilters.goodWithDogs && pet.compatibility.goodWithDogs !== true) {
-      return false;
-    }
-    if (attributeFilters.goodWithCats && pet.compatibility.goodWithCats !== true) {
-      return false;
-    }
-    if (attributeFilters.goodWithKids && pet.compatibility.goodWithKids !== true) {
+    if (lifestyleFilters.kidFriendlyOnly && pet.compatibility.goodWithKids !== true) {
       return false;
     }
 
-    return true;
+    return matchesAttributeFilters(pet, attributeFilters);
   });
 
   const activePet = filteredPets[currentIndex];
@@ -319,14 +357,12 @@ export function usePetDeck() {
   }, []);
 
   const hasActiveAttributeFilters =
-    attributeFilters.breed !== "all" ||
-    attributeFilters.size !== "all" ||
-    attributeFilters.gender !== "all" ||
-    attributeFilters.age !== "all" ||
-    attributeFilters.color !== "all" ||
-    attributeFilters.goodWithDogs ||
-    attributeFilters.goodWithCats ||
-    attributeFilters.goodWithKids;
+    attributeFilters.breeds.length > 0 ||
+    attributeFilters.ages.length > 0 ||
+    attributeFilters.genders.length > 0 ||
+    attributeFilters.minWeight.trim() !== "" ||
+    attributeFilters.maxWeight.trim() !== "" ||
+    attributeFilters.hypoallergenic !== "any";
 
   const resetAllFilters = useCallback(() => {
     setSelectedSpecies("all");
@@ -334,6 +370,7 @@ export function usePetDeck() {
       apartmentOnly: false,
       catFriendlyOnly: false,
       dogFriendlyOnly: false,
+      kidFriendlyOnly: false,
     });
     setAttributeFilters(INITIAL_ATTRIBUTE_FILTERS);
     setCurrentIndex(0);
@@ -433,6 +470,7 @@ export function usePetDeck() {
     lifestyleFilters,
     toggleLifestyleFilter,
     attributeFilters,
+    availableBreeds,
     setAttributeFilter,
     resetAttributeFilters,
     hasActiveAttributeFilters,
