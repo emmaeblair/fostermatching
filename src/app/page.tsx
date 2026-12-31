@@ -96,6 +96,9 @@ export default function MatchingPage() {
         <MatchingView
           activePet={deck.activePet}
           isDeckEmpty={deck.isDeckEmpty}
+          isLoadingPets={deck.isLoadingPets}
+          loadError={deck.loadError}
+          onRetryLoadPets={deck.retryLoadPets}
           savedPets={deck.savedPets}
           selectedSpecies={deck.selectedSpecies}
           onSelectSpecies={deck.setSelectedSpecies}

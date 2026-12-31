@@ -24,6 +24,8 @@ import {
   Compass,
   SlidersHorizontal,
   X,
+  PawPrint,
+  AlertCircle,
 } from "lucide-react";
 
 const SHELTER_SPEAK_TIPS = [
@@ -56,6 +58,9 @@ const SHELTER_SPEAK_TIPS = [
 interface MatchingViewProps {
   activePet?: Pet;
   isDeckEmpty: boolean;
+  isLoadingPets?: boolean;
+  loadError?: string | null;
+  onRetryLoadPets?: () => void;
   savedPets: Pet[];
   selectedSpecies: Species | "all";
   onSelectSpecies: (species: Species | "all") => void;
@@ -95,6 +100,9 @@ interface MatchingViewProps {
 export function MatchingView({
   activePet,
   isDeckEmpty,
+  isLoadingPets = false,
+  loadError = null,
+  onRetryLoadPets,
   savedPets,
   selectedSpecies,
   onSelectSpecies,
@@ -459,9 +467,68 @@ export function MatchingView({
           </aside>
         )}
 
-        {/* Center Hero Column: Single Mounted Card Deck & Empty State */}
+        {/* Center Hero Column: Single Mounted Card Deck, Loading, Error & Empty State */}
         <section className="w-full lg:col-span-6 flex flex-col items-center">
-          {!isDeckEmpty && activePet ? (
+          {isLoadingPets ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="w-full max-w-lg mx-auto bg-white rounded-[28px] p-10 text-center shadow-xl border border-cocoa/15 space-y-4 my-auto text-cocoa"
+            >
+              <div className="flex items-center justify-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-periwinkle-light text-periwinkle-dark flex items-center justify-center animate-bounce">
+                  <PawPrint className="w-6 h-6" />
+                </div>
+                <div
+                  className="w-11 h-11 rounded-2xl bg-mango/60 text-sunset flex items-center justify-center animate-bounce"
+                  style={{ animationDelay: "150ms" }}
+                >
+                  <PawPrint className="w-6 h-6" />
+                </div>
+                <div
+                  className="w-11 h-11 rounded-2xl bg-periwinkle-light text-periwinkle-dark flex items-center justify-center animate-bounce"
+                  style={{ animationDelay: "300ms" }}
+                >
+                  <PawPrint className="w-6 h-6" />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-lg font-extrabold tracking-tight text-cocoa">
+                  Sniffing out nearby companions...
+                </h2>
+                <p className="text-xs font-medium text-cocoa-muted">
+                  Checking available rescue listings near{" "}
+                  {userLocation ? `${userLocation.city} (${userLocation.radiusMiles} mi)` : "you"}.
+                </p>
+              </div>
+            </div>
+          ) : loadError ? (
+            <div
+              role="alert"
+              className="w-full max-w-lg mx-auto bg-white rounded-[28px] p-8 text-center shadow-xl border border-cocoa/15 space-y-4 my-auto text-cocoa"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-lilac text-cocoa mx-auto flex items-center justify-center border border-periwinkle/20">
+                <AlertCircle className="w-6 h-6 text-sunset" />
+              </div>
+              <div className="space-y-1.5 max-w-sm mx-auto">
+                <h2 className="text-lg lg:text-xl font-extrabold tracking-tight text-cocoa">
+                  Unable to load pets right now
+                </h2>
+                <p className="text-xs lg:text-sm font-medium text-cocoa-muted leading-relaxed">
+                  We ran into a hiccup fetching rescue listings. Give it another try in a moment.
+                </p>
+              </div>
+              {onRetryLoadPets && (
+                <button
+                  type="button"
+                  onClick={onRetryLoadPets}
+                  className="py-2.5 px-5 rounded-full bg-sunset hover:bg-sunset-dark text-white text-xs font-extrabold shadow-sm transition-all active:scale-95"
+                >
+                  Try Again
+                </button>
+              )}
+            </div>
+          ) : !isDeckEmpty && activePet ? (
             <div className="w-full max-w-lg mx-auto flex flex-col items-center gap-3">
               <PetCard
                 pet={activePet}

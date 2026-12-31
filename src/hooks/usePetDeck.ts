@@ -108,6 +108,10 @@ export function matchesAttributeFilters(pet: Pet, filters: PetAttributeFilters):
 }
 
 export function usePetDeck() {
+  const [pets, setPets] = useState<Pet[]>(MOCK_PETS);
+  const [isLoadingPets, setIsLoadingPets] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [selectedSpecies, setSelectedSpecies] = useState<Species | "all">("all");
   const [lifestyleFilters, setLifestyleFilters] = useState<LifestyleFilterState>({
     apartmentOnly: false,
@@ -157,12 +161,50 @@ export function usePetDeck() {
   const activePetActedOnInModalRef = useRef(false);
   const awaitingReturnRef = useRef<string | null>(null);
 
+  // Fetch available pets from /api/pets whenever location, radius, or species changes
+  useEffect(() => {
+    if (!userLocation) return;
+
+    const controller = new AbortController();
+    const params = new URLSearchParams();
+    if (userLocation.zip) params.set("zip", userLocation.zip);
+    if (userLocation.city) params.set("city", userLocation.city);
+    params.set("radius", String(userLocation.radiusMiles));
+    params.set("species", selectedSpecies);
+
+    setIsLoadingPets(true);
+    setLoadError(null);
+
+    fetch(`/api/pets?${params.toString()}`, { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const body = (await res.json()) as { pets?: Pet[] };
+        setPets(body.pets ?? []);
+        setCurrentIndex(0);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setLoadError("Unable to load pets right now.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoadingPets(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [userLocation, selectedSpecies, reloadTick]);
+
+  const retryLoadPets = useCallback(() => {
+    setReloadTick((t) => t + 1);
+  }, []);
+
   // Listen for user returning to tab/window after clicking outbound application link
   useEffect(() => {
     const handleReturn = () => {
       if (awaitingReturnRef.current) {
         const petId = awaitingReturnRef.current;
-        const target = MOCK_PETS.find((p) => p.id === petId);
+        const target = pets.find((p) => p.id === petId);
         if (target) {
           setPendingApplyConfirmationPet(target);
         }
@@ -181,13 +223,14 @@ export function usePetDeck() {
       window.removeEventListener("focus", handleReturn);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, []);
+  }, [pets]);
 
   // Derive breed options dynamically from available inventory + "Not Specified"
   const availableBreeds = [
     ...Array.from(
       new Set(
-        MOCK_PETS.filter((p) => selectedSpecies === "all" || p.species === selectedSpecies)
+        pets
+          .filter((p) => selectedSpecies === "all" || p.species === selectedSpecies)
           .map((p) => p.breed?.trim())
           .filter((b): b is string => Boolean(b))
       )
@@ -196,7 +239,7 @@ export function usePetDeck() {
   ];
 
   // Filter available pets based on selected species, distance radius, lifestyle toggles & pet attributes
-  const filteredPets = MOCK_PETS.filter((pet) => {
+  const filteredPets = pets.filter((pet) => {
     // 1. If a pet has already been saved to the pack, do not show it in the browsing stack
     if (savedPets.some((p) => p.id === pet.id)) {
       return false;
@@ -297,7 +340,7 @@ export function usePetDeck() {
   }, [savedPets]);
 
   const toggleApplied = useCallback((petId: string) => {
-    const targetPet = MOCK_PETS.find((p) => p.id === petId);
+    const targetPet = pets.find((p) => p.id === petId);
     const petName = targetPet ? targetPet.name : "this pet";
 
     setAppliedPetIds((prev) => {
@@ -477,6 +520,9 @@ export function usePetDeck() {
     resetAllFilters,
     activePet,
     isDeckEmpty,
+    isLoadingPets,
+    loadError,
+    retryLoadPets,
     savedPets,
     archivedPets,
     archivePet,

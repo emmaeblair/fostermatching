@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Pet } from "@/types/pet";
-import { ChevronLeft, ChevronRight, Heart, X, MapPin, Sparkles, CheckCircle2, RotateCcw, PawPrint } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, X, MapPin, Sparkles, CheckCircle2, PawPrint, ExternalLink } from "lucide-react";
 
 interface PetCardProps {
   pet: Pet;
@@ -38,17 +38,26 @@ export function PetCard({
   isAuthenticated = true,
 }: PetCardProps) {
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [photoFailed, setPhotoFailed] = useState(false);
 
-  // Reset to first photo whenever a new pet card loads
+  // Reset photo state whenever a new pet card loads
   useEffect(() => {
     setPhotoIndex(0);
+    setPhotoFailed(false);
   }, [pet.id]);
 
+  const hasPhotos = pet.photos.length > 0 && !photoFailed;
+  const listingHref = pet.listingUrl || pet.shelter.applicationUrl;
+
   const nextPhoto = useCallback(() => {
+    if (pet.photos.length === 0) return;
+    setPhotoFailed(false);
     setPhotoIndex((prev) => (prev + 1) % pet.photos.length);
   }, [pet.photos.length]);
 
   const prevPhoto = useCallback(() => {
+    if (pet.photos.length === 0) return;
+    setPhotoFailed(false);
     setPhotoIndex((prev) => (prev - 1 + pet.photos.length) % pet.photos.length);
   }, [pet.photos.length]);
 
@@ -91,25 +100,39 @@ export function PetCard({
         onClick={onViewProfile}
         className="group relative bg-white rounded-[32px] p-4 shadow-xl border border-cocoa/15 text-cocoa flex flex-col gap-3.5 cursor-pointer transition-all duration-300 hover:scale-[1.01] hover:border-sunset/40"
       >
-        {/* Photo Container */}
-        <div className="relative h-80 rounded-[24px] overflow-hidden bg-cocoa shadow-inner">
-          <img
-            src={pet.photos[photoIndex]}
-            alt={`${pet.name} photo ${photoIndex + 1}`}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-102"
-          />
+        {/* Photo Container (with clean placeholder fallback when no photo is available) */}
+        <div className="relative h-80 rounded-[24px] overflow-hidden bg-periwinkle-light shadow-inner">
+          {hasPhotos ? (
+            <img
+              src={pet.photos[photoIndex]}
+              alt={`${pet.name} photo ${photoIndex + 1}`}
+              onError={() => setPhotoFailed(true)}
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-102"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2.5 text-periwinkle-dark bg-periwinkle-light">
+              <div className="w-16 h-16 rounded-2xl bg-white/90 flex items-center justify-center shadow-sm border border-periwinkle/20">
+                <PawPrint className="w-8 h-8 text-periwinkle" />
+              </div>
+              <span className="text-xs font-extrabold text-cocoa-muted">
+                No photo provided by rescue
+              </span>
+            </div>
+          )}
 
           {/* Top Story Progress Bars */}
-          <div className="absolute top-3 left-3.5 right-3.5 flex gap-1.5 z-10">
-            {pet.photos.map((_, idx) => (
-              <div
-                key={idx}
-                className={`h-1.5 flex-1 rounded-full transition-all duration-200 ${
-                  idx === photoIndex ? "bg-white shadow-sm" : "bg-white/40"
-                }`}
-              />
-            ))}
-          </div>
+          {hasPhotos && (
+            <div className="absolute top-3 left-3.5 right-3.5 flex gap-1.5 z-10">
+              {pet.photos.map((_, idx) => (
+                <div
+                  key={idx}
+                  className={`h-1.5 flex-1 rounded-full transition-all duration-200 ${
+                    idx === photoIndex ? "bg-white shadow-sm" : "bg-white/40"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
 
           {/* Top Floating Applied Badge */}
           {isApplied && (
@@ -162,17 +185,38 @@ export function PetCard({
         <div className="px-1 pt-0.5 space-y-1.5">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-cocoa leading-snug">
-              {pet.name} <span className="text-lg sm:text-xl font-bold text-cocoa/75">— {pet.breed}</span>
+              {pet.name}{" "}
+              <span className="text-lg sm:text-xl font-bold text-cocoa/75">
+                — {pet.breed || "Breed not specified"}
+              </span>
             </h2>
             <span className="text-sm font-extrabold text-cocoa-muted shrink-0">
               {pet.age}
             </span>
           </div>
 
-          <p className="text-sm font-bold text-cocoa-muted flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-sunset shrink-0" />
-            <span>{pet.distanceMiles} mi away ({pet.shelter.city}, {pet.shelter.state})</span>
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-bold text-cocoa-muted flex items-center gap-1.5 min-w-0 truncate">
+              <MapPin className="w-4 h-4 text-sunset shrink-0" />
+              <span className="truncate">
+                {pet.distanceMiles} mi away ({pet.shelter.city}
+                {pet.shelter.state ? `, ${pet.shelter.state}` : ""})
+              </span>
+            </p>
+            {listingHref && (
+              <a
+                href={listingHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="text-xs font-extrabold text-periwinkle-dark hover:text-sunset inline-flex items-center gap-1 shrink-0 transition-colors"
+                title="Open original rescue listing in a new tab"
+              >
+                <span>Listing</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+          </div>
         </div>
 
         {/* Nested Prompt Block (Buttercup Accent Surface) */}

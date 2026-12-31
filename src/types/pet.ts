@@ -53,6 +53,7 @@ export interface Pet {
     applicationUrl: string;
   };
   matchScore?: number;
+  listingUrl?: string;
   bio?: string;
   fosterQuote?: string;
   health?: HealthVitals;
