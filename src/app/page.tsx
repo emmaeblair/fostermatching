@@ -97,6 +97,10 @@ export default function MatchingPage() {
           activePet={deck.activePet}
           isDeckEmpty={deck.isDeckEmpty}
           isLoadingPets={deck.isLoadingPets}
+          isLoadingMore={deck.isLoadingMore}
+          hasMorePages={deck.hasMorePages}
+          onLoadMorePets={deck.loadMorePets}
+          rescues={deck.rescues}
           loadError={deck.loadError}
           onRetryLoadPets={deck.retryLoadPets}
           savedPets={deck.savedPets}

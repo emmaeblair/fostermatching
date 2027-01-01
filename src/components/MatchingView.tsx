@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Pet, Species } from "@/types/pet";
 import { User } from "@/types/auth";
+import { RescueOrganization } from "@/data/mock-rescues";
 import { LifestyleFilterState, UserLocation, PetAttributeFilters } from "@/hooks/usePetDeck";
 import { PetCard } from "@/components/PetCard";
 import { LocalRescuesSidebar } from "@/components/public/LocalRescuesSidebar";
@@ -15,7 +16,6 @@ import {
   Heart,
   ExternalLink,
   HelpCircle,
-  Keyboard,
   ChevronRight,
   ChevronDown,
   Filter,
@@ -59,6 +59,10 @@ interface MatchingViewProps {
   activePet?: Pet;
   isDeckEmpty: boolean;
   isLoadingPets?: boolean;
+  isLoadingMore?: boolean;
+  hasMorePages?: boolean;
+  onLoadMorePets?: () => void;
+  rescues?: RescueOrganization[];
   loadError?: string | null;
   onRetryLoadPets?: () => void;
   savedPets: Pet[];
@@ -101,6 +105,10 @@ export function MatchingView({
   activePet,
   isDeckEmpty,
   isLoadingPets = false,
+  isLoadingMore = false,
+  hasMorePages = false,
+  onLoadMorePets,
+  rescues,
   loadError = null,
   onRetryLoadPets,
   savedPets,
@@ -547,19 +555,9 @@ export function MatchingView({
                 isAuthenticated={isAuthenticated}
               />
 
-              {/* Desktop Keyboard Navigation Tip */}
-              <div className="hidden lg:flex items-center gap-2 text-xs font-bold text-white/90 mt-0.5">
-                <Keyboard className="w-3.5 h-3.5 text-white/90" />
-                <span className="flex items-center gap-1">
-                  Use{" "}
-                  <kbd className="px-1.5 py-0.5 rounded bg-white/20 text-white font-mono shadow-xs border border-white/30">
-                    ←
-                  </kbd>{" "}
-                  <kbd className="px-1.5 py-0.5 rounded bg-white/20 text-white font-mono shadow-xs border border-white/30">
-                    →
-                  </kbd>{" "}
-                  for photos • click card for full profile
-                </span>
+              {/* Click hint */}
+              <div className="hidden lg:flex items-center text-xs font-bold text-white/90 mt-0.5">
+                <span>Click card for full profile</span>
               </div>
             </div>
           ) : (
@@ -584,6 +582,16 @@ export function MatchingView({
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-2 lg:gap-2.5 pt-1">
+                {hasMorePages && onLoadMorePets && (
+                  <button
+                    type="button"
+                    onClick={onLoadMorePets}
+                    disabled={isLoadingMore}
+                    className="py-2.5 px-5 rounded-full bg-sunset hover:bg-sunset-dark text-white text-xs font-extrabold shadow-sm transition-all active:scale-95 disabled:opacity-60"
+                  >
+                    {isLoadingMore ? "Loading more pets..." : "Load More Pets"}
+                  </button>
+                )}
                 {hasAnyActiveFilters && (
                   <button
                     type="button"
@@ -626,7 +634,7 @@ export function MatchingView({
         {/* Desktop Right Column: Public Local Rescues OR Authenticated Saved Pack + Decoder */}
         {!isAuthenticated ? (
           <aside className="hidden lg:block lg:col-span-6 space-y-5">
-            <LocalRescuesSidebar onOpenSignIn={onOpenSignIn!} />
+            <LocalRescuesSidebar onOpenSignIn={onOpenSignIn!} rescues={rescues} />
           </aside>
         ) : (
           <aside className="hidden lg:block lg:col-span-3 space-y-3.5">

@@ -1,14 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { LOCAL_RESCUES, RESCUE_ESSENTIALS } from "@/data/mock-rescues";
+import { LOCAL_RESCUES, RESCUE_ESSENTIALS, RescueOrganization } from "@/data/mock-rescues";
 import { ExternalLink, Building2, BookOpen, ChevronRight } from "lucide-react";
 
 interface LocalRescuesSidebarProps {
   onOpenSignIn?: () => void;
+  rescues?: RescueOrganization[];
 }
 
-export function LocalRescuesSidebar({ onOpenSignIn }: LocalRescuesSidebarProps) {
+export function LocalRescuesSidebar({
+  onOpenSignIn,
+  rescues = LOCAL_RESCUES,
+}: LocalRescuesSidebarProps) {
   const [activeFaqIndex, setActiveFaqIndex] = useState(0);
 
   return (
@@ -31,13 +35,13 @@ export function LocalRescuesSidebar({ onOpenSignIn }: LocalRescuesSidebarProps) 
             </div>
           </div>
           <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-cocoa border border-slate-200">
-            {LOCAL_RESCUES.length} Shelters
+            {rescues.length} {rescues.length === 1 ? "Shelter" : "Shelters"}
           </span>
         </div>
 
         {/* Rescues Directory Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto pr-1">
-          {LOCAL_RESCUES.map((rescue) => (
+          {rescues.map((rescue) => (
             <div
               key={rescue.id}
               className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-periwinkle/40 hover:bg-white transition-all space-y-2 flex flex-col justify-between"

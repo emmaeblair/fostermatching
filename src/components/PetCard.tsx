@@ -90,7 +90,7 @@ export function PetCard({
             <span>Companion {currentNumber} of {totalNumber}</span>
           </div>
           <span className="text-white/80 font-medium text-xs hidden sm:inline">
-            Browse freely with arrows
+            Rotate through pet images with arrows
           </span>
         </div>
       )}
@@ -101,7 +101,7 @@ export function PetCard({
         className="group relative bg-white rounded-[32px] p-4 shadow-xl border border-cocoa/15 text-cocoa flex flex-col gap-3.5 cursor-pointer transition-all duration-300 hover:scale-[1.01] hover:border-sunset/40"
       >
         {/* Photo Container (with clean placeholder fallback when no photo is available) */}
-        <div className="relative h-80 rounded-[24px] overflow-hidden bg-periwinkle-light shadow-inner">
+        <div className="relative h-[380px] sm:h-[420px] rounded-[24px] overflow-hidden bg-periwinkle-light shadow-inner">
           {hasPhotos ? (
             <img
               src={pet.photos[photoIndex]}
@@ -181,7 +181,7 @@ export function PetCard({
           )}
         </div>
 
-        {/* Pet Name - Breed, Age & Location Stats */}
+        {/* Pet Name - Breed, Age, Weight & Location Stats */}
         <div className="px-1 pt-0.5 space-y-1.5">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-cocoa leading-snug">
@@ -192,6 +192,11 @@ export function PetCard({
             </h2>
             <span className="text-sm font-extrabold text-cocoa-muted shrink-0">
               {pet.age}
+              {pet.weightRangeLbs
+                ? ` • ${Math.round(pet.weightRangeLbs.min)}–${Math.round(pet.weightRangeLbs.max)} lbs`
+                : pet.weightLbs !== undefined
+                ? ` • ${Math.round(pet.weightLbs)} lbs`
+                : ""}
             </span>
           </div>
 

@@ -8,21 +8,24 @@ export async function GET(request: NextRequest) {
   const city = searchParams.get("city") || undefined;
   const radiusParam = searchParams.get("radius");
   const speciesParam = searchParams.get("species");
+  const pageParam = searchParams.get("page");
 
   const radiusMiles = radiusParam ? Number(radiusParam) : undefined;
+  const page = pageParam ? Math.max(1, Number(pageParam) || 1) : 1;
   const species: Species | "all" =
     speciesParam === "dog" || speciesParam === "cat" ? speciesParam : "all";
 
   try {
     const service = getPetService();
-    const pets = await service.searchAvailablePets({
+    const result = await service.searchAvailablePets({
       zip,
       city,
       radiusMiles: radiusMiles && !Number.isNaN(radiusMiles) ? radiusMiles : undefined,
       species,
+      page,
     });
 
-    return NextResponse.json({ pets });
+    return NextResponse.json(result);
   } catch (err) {
     console.error("Failed to fetch pets from PetService:", err);
     return NextResponse.json(

@@ -1,4 +1,5 @@
 import { MOCK_PETS } from "@/data/mock-pets";
+import { LOCAL_RESCUES, RescueOrganization } from "@/data/mock-rescues";
 import { Pet, Species } from "@/types/pet";
 
 export interface PetSearchParams {
@@ -6,11 +7,24 @@ export interface PetSearchParams {
   city?: string;
   radiusMiles?: number;
   species?: Species | "all";
+  page?: number;
   limit?: number;
 }
 
+export interface PetSearchMeta {
+  page: number;
+  totalPages: number;
+  totalCount: number;
+}
+
+export interface PetSearchResult {
+  pets: Pet[];
+  rescues: RescueOrganization[];
+  meta: PetSearchMeta;
+}
+
 export interface PetService {
-  searchAvailablePets(params: PetSearchParams): Promise<Pet[]>;
+  searchAvailablePets(params: PetSearchParams): Promise<PetSearchResult>;
 }
 
 // --- RescueGroups.org JSON:API v5 minimal response shapes ---
@@ -25,6 +39,11 @@ interface RgResource {
 export interface RescueGroupsResponse {
   data?: RgResource[];
   included?: RgResource[];
+  meta?: {
+    count?: number;
+    pages?: number;
+    pageReturned?: number;
+  };
 }
 
 function getRelIds(resource: RgResource, key: string): string[] {
@@ -57,7 +76,7 @@ function normalizeSpecies(raw: string): Species {
 export function mapRescueGroupsResponse(
   payload: RescueGroupsResponse,
   fallbackSpecies?: Species | "all"
-): Pet[] {
+): PetSearchResult {
   const animals = payload.data ?? [];
   const included = payload.included ?? [];
 
@@ -66,20 +85,29 @@ export function mapRescueGroupsResponse(
     byKey.set(`${item.type}:${item.id}`, item);
   }
 
-  return animals.map((animal) => {
+  const rescueMap = new Map<string, RescueOrganization>();
+
+  const pets: Pet[] = animals.map((animal) => {
     const attrs = animal.attributes ?? {};
 
-    // Resolve first available photo URL (empty array triggers PetCard placeholder)
+    // Sort pictures by RescueGroups `order` field so the rescue's cover photo is first
     const pictureIds = getRelIds(animal, "pictures");
+    const sortedPics = pictureIds
+      .map((picId) => byKey.get(`pictures:${picId}`)?.attributes)
+      .filter((p): p is Record<string, unknown> => Boolean(p))
+      .sort((a, b) => {
+        const ordA = typeof a.order === "number" ? a.order : Number.MAX_SAFE_INTEGER;
+        const ordB = typeof b.order === "number" ? b.order : Number.MAX_SAFE_INTEGER;
+        return ordA - ordB;
+      });
+
     const photos: string[] = [];
-    for (const picId of pictureIds) {
-      const pic = byKey.get(`pictures:${picId}`)?.attributes;
-      const large = pic?.large as { url?: string } | undefined;
-      const original = pic?.original as { url?: string } | undefined;
+    for (const pic of sortedPics) {
+      const large = pic.large as { url?: string } | undefined;
+      const original = pic.original as { url?: string } | undefined;
       const url = asString(large?.url) || asString(original?.url);
-      if (url) {
+      if (url && !photos.includes(url)) {
         photos.push(url);
-        break; // V1: grab first photo URL only
       }
     }
     if (photos.length === 0) {
@@ -100,14 +128,40 @@ export function mapRescueGroupsResponse(
       asString(speciesAttrs?.singular) ||
       (fallbackSpecies && fallbackSpecies !== "all" ? fallbackSpecies : "dog");
 
-    const listingUrl =
-      asString(attrs.url) ||
-      asString(orgAttrs?.adoptionUrl) ||
-      asString(orgAttrs?.url) ||
-      "https://rescuegroups.org";
+    const orgName = asString(orgAttrs?.name) || "Local Rescue";
+    const city = asString(locAttrs?.city) || asString(orgAttrs?.city) || "Nearby";
+    const state = asString(locAttrs?.state) || asString(orgAttrs?.state) || "";
+    const orgWebsite = asString(orgAttrs?.adoptionUrl) || asString(orgAttrs?.url) || "https://rescuegroups.org";
+    const listingUrl = asString(attrs.url) || orgWebsite;
 
-    const weightRaw = typeof attrs.sizeCurrent === "number" ? attrs.sizeCurrent : undefined;
+    const weightRaw =
+      typeof attrs.sizeCurrent === "number" ? Math.round(attrs.sizeCurrent) : undefined;
     const distanceRaw = typeof attrs.distance === "number" ? Math.round(attrs.distance * 10) / 10 : 0;
+
+    // Accumulate live local rescues from sideloaded orgs (zero extra API calls)
+    if (orgId) {
+      const existing = rescueMap.get(orgId);
+      if (existing) {
+        existing.availablePetsCount += 1;
+      } else {
+        const locationLabel = state ? `${city}, ${state}` : city;
+        rescueMap.set(orgId, {
+          id: `rg-org-${orgId}`,
+          name: orgName,
+          location: locationLabel,
+          distance: distanceRaw > 0 ? `${distanceRaw} mi away` : "Nearby",
+          tagline: asString(orgAttrs?.services) || "Local rescue partner",
+          description:
+            asString(orgAttrs?.about) ||
+            asString(orgAttrs?.adoptionProcess) ||
+            `Adoptable companions syndicated via RescueGroups from ${orgName}.`,
+          badge: asString(orgAttrs?.type) || "Rescue",
+          websiteUrl: orgWebsite,
+          intakeType: "Shelter & Foster",
+          availablePetsCount: 1,
+        });
+      }
+    }
 
     return {
       id: `rg-${animal.id}`,
@@ -139,19 +193,29 @@ export function mapRescueGroupsResponse(
         microchipped: Boolean(attrs.isMicrochipped),
       },
       shelter: {
-        name: asString(orgAttrs?.name) || "Local Rescue",
-        city: asString(locAttrs?.city) || asString(orgAttrs?.city) || "Nearby",
-        state: asString(locAttrs?.state) || asString(orgAttrs?.state) || "",
+        name: orgName,
+        city,
+        state,
         applicationUrl: asString(orgAttrs?.adoptionUrl) || listingUrl,
       },
       status: "available",
     };
   });
+
+  const rescues = Array.from(rescueMap.values()).sort(
+    (a, b) => b.availablePetsCount - a.availablePetsCount
+  );
+
+  const page = payload.meta?.pageReturned ?? 1;
+  const totalPages = payload.meta?.pages ?? 1;
+  const totalCount = payload.meta?.count ?? pets.length;
+
+  return { pets, rescues, meta: { page, totalPages, totalCount } };
 }
 
 export class MockPetAdapter implements PetService {
-  async searchAvailablePets(params: PetSearchParams): Promise<Pet[]> {
-    return MOCK_PETS.filter((pet) => {
+  async searchAvailablePets(params: PetSearchParams): Promise<PetSearchResult> {
+    const pets = MOCK_PETS.filter((pet) => {
       if (params.species && params.species !== "all" && pet.species !== params.species) {
         return false;
       }
@@ -163,17 +227,24 @@ export class MockPetAdapter implements PetService {
       ...pet,
       listingUrl: pet.listingUrl ?? pet.shelter.applicationUrl,
     }));
+
+    return {
+      pets,
+      rescues: LOCAL_RESCUES,
+      meta: { page: 1, totalPages: 1, totalCount: pets.length },
+    };
   }
 }
 
 export class RescueGroupsAdapter implements PetService {
   constructor(private readonly apiKey: string) {}
 
-  async searchAvailablePets(params: PetSearchParams): Promise<Pet[]> {
+  async searchAvailablePets(params: PetSearchParams): Promise<PetSearchResult> {
     const speciesSegment =
       params.species === "dog" ? "/dogs" : params.species === "cat" ? "/cats" : "";
-    const limit = params.limit ?? 25;
-    const url = `https://api.rescuegroups.org/v5/public/animals/search/available${speciesSegment}?include=pictures,orgs,locations,species&limit=${limit}`;
+    const limit = params.limit ?? 100;
+    const page = params.page ?? 1;
+    const url = `https://api.rescuegroups.org/v5/public/animals/search/available${speciesSegment}?include=pictures,orgs,locations,species&limit=${limit}&page=${page}`;
 
     // shortcut: defaults to Seattle 98101 when user enters a city name without a 5-digit ZIP; upgrade with real geocoding in #10
     const postalcode = params.zip?.match(/^\d{5}$/) ? params.zip : "98101";

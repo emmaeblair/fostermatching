@@ -142,12 +142,18 @@ export function PetProfileModal({
           
           {/* Hero Gallery Section */}
           <div className="space-y-3">
-            <div className="relative h-72 sm:h-84 rounded-[26px] overflow-hidden bg-cocoa shadow-inner">
-              <img
-                src={pet.photos[selectedPhotoIndex] || pet.photos[0]}
-                alt={`${pet.name} photo`}
-                className="w-full h-full object-cover"
-              />
+            <div className="relative h-[360px] sm:h-[460px] rounded-[26px] overflow-hidden bg-cocoa flex items-center justify-center shadow-inner">
+              {pet.photos.length > 0 ? (
+                <img
+                  src={pet.photos[selectedPhotoIndex] || pet.photos[0]}
+                  alt={`${pet.name} photo`}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <span className="text-xs font-extrabold text-white/80">
+                  No photo provided by rescue
+                </span>
+              )}
 
               {/* Match Score Badge (Electric Tangerine Orange) */}
               {pet.matchScore && (

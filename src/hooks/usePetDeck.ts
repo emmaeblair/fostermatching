@@ -2,7 +2,9 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { MOCK_PETS, MOCK_ARCHIVED_PETS } from "@/data/mock-pets";
+import { LOCAL_RESCUES, RescueOrganization } from "@/data/mock-rescues";
 import { Pet, Species } from "@/types/pet";
+import { PetSearchResult } from "@/services/pet-service";
 
 export const NOT_SPECIFIED_BREED = "Not Specified";
 export const LBS_PER_KG = 2.20462;
@@ -109,7 +111,11 @@ export function matchesAttributeFilters(pet: Pet, filters: PetAttributeFilters):
 
 export function usePetDeck() {
   const [pets, setPets] = useState<Pet[]>(MOCK_PETS);
+  const [rescues, setRescues] = useState<RescueOrganization[]>(LOCAL_RESCUES);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [isLoadingPets, setIsLoadingPets] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
   const [selectedSpecies, setSelectedSpecies] = useState<Species | "all">("all");
@@ -175,11 +181,18 @@ export function usePetDeck() {
     setIsLoadingPets(true);
     setLoadError(null);
 
-    fetch(`/api/pets?${params.toString()}`, { signal: controller.signal })
+    fetch(`/api/pets?${params.toString()}&page=1`, { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const body = (await res.json()) as { pets?: Pet[] };
+        const body = (await res.json()) as Partial<PetSearchResult>;
         setPets(body.pets ?? []);
+        if (body.rescues && body.rescues.length > 0) {
+          setRescues(body.rescues);
+        } else {
+          setRescues([]);
+        }
+        setPage(body.meta?.page ?? 1);
+        setTotalPages(body.meta?.totalPages ?? 1);
         setCurrentIndex(0);
       })
       .catch((err: unknown) => {
@@ -194,6 +207,53 @@ export function usePetDeck() {
 
     return () => controller.abort();
   }, [userLocation, selectedSpecies, reloadTick]);
+
+  const hasMorePages = page < totalPages;
+
+  const loadMorePets = useCallback(async () => {
+    if (!userLocation || isLoadingMore || page >= totalPages) return;
+    const nextPage = page + 1;
+    const params = new URLSearchParams();
+    if (userLocation.zip) params.set("zip", userLocation.zip);
+    if (userLocation.city) params.set("city", userLocation.city);
+    params.set("radius", String(userLocation.radiusMiles));
+    params.set("species", selectedSpecies);
+    params.set("page", String(nextPage));
+
+    setIsLoadingMore(true);
+    try {
+      const res = await fetch(`/api/pets?${params.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = (await res.json()) as Partial<PetSearchResult>;
+      const nextPets = body.pets ?? [];
+      setPets((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        return [...prev, ...nextPets.filter((p) => !seen.has(p.id))];
+      });
+      if (body.rescues && body.rescues.length > 0) {
+        setRescues((prev) => {
+          const map = new Map(prev.map((r) => [r.id, { ...r }]));
+          for (const r of body.rescues ?? []) {
+            const existing = map.get(r.id);
+            if (existing) {
+              existing.availablePetsCount += r.availablePetsCount;
+            } else {
+              map.set(r.id, { ...r });
+            }
+          }
+          return Array.from(map.values()).sort(
+            (a, b) => b.availablePetsCount - a.availablePetsCount
+          );
+        });
+      }
+      setPage(body.meta?.page ?? nextPage);
+      setTotalPages(body.meta?.totalPages ?? totalPages);
+    } catch {
+      setLoadError("Unable to load pets right now.");
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [userLocation, isLoadingMore, page, totalPages, selectedSpecies]);
 
   const retryLoadPets = useCallback(() => {
     setReloadTick((t) => t + 1);
@@ -299,23 +359,13 @@ export function usePetDeck() {
 
   const handlePrev = useCallback(() => {
     if (currentIndex <= 0) return;
-    const prevIndex = currentIndex - 1;
-    const restoredPet = filteredPets[prevIndex];
-    setCurrentIndex(prevIndex);
-    if (restoredPet) {
-      showToast(`Moved back to ${restoredPet.name} ↺`);
-    }
-  }, [currentIndex, filteredPets, showToast]);
+    setCurrentIndex(currentIndex - 1);
+  }, [currentIndex]);
 
   const handleNext = useCallback(() => {
     if (currentIndex >= filteredPets.length) return;
-    const nextIndex = currentIndex + 1;
-    const nextPet = filteredPets[nextIndex];
-    setCurrentIndex(nextIndex);
-    if (nextPet) {
-      showToast(`Moved forward to ${nextPet.name} ➔`);
-    }
-  }, [currentIndex, filteredPets, showToast]);
+    setCurrentIndex(currentIndex + 1);
+  }, [currentIndex, filteredPets.length]);
 
   const handleUndo = handlePrev;
 
@@ -521,6 +571,10 @@ export function usePetDeck() {
     activePet,
     isDeckEmpty,
     isLoadingPets,
+    isLoadingMore,
+    hasMorePages,
+    loadMorePets,
+    rescues,
     loadError,
     retryLoadPets,
     savedPets,
